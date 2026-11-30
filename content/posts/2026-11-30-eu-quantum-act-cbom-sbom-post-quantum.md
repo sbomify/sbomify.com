@@ -1,6 +1,6 @@
 ---
 
-title: "The EU Quantum Act Turns the PQC Roadmap Into Law. Your CBOM Is the Starting Line."
+title: "The EU Quantum Act Would Give the PQC Roadmap Legal Teeth. Your CBOM Is the Starting Line."
 seo_title: "EU Quantum Act: PQC Procurement, CBOMs and SBOMs"
 description: "The Commission's Quantum Act proposal (COM(2026) 965) makes post-quantum cryptography a procurement condition for NIS2 public administrations and gives the EU PQC roadmap legal teeth. What it requires, what it does not, and why a CBOM next to your SBOM is how you prove you are ready."
 keywords: "EU Quantum Act, Quantum Act post-quantum cryptography, COM(2026) 965, PQC procurement, crypto-agility, CBOM, cryptography bill of materials, cryptographic inventory, SBOM, EU PQC roadmap, NIS2 post-quantum, Sovereign Tech Equity Fund, quantum-safe migration"
@@ -31,7 +31,7 @@ slug: eu-quantum-act-cbom-sbom-post-quantum
 
 On 25 November, the European Commission [proposed the Quantum Act](https://digital-strategy.ec.europa.eu/en/news/commission-proposes-quantum-act-and-new-sovereign-tech-equity-fund-strengthen-europes-industrial). Most of the coverage has gone where you would expect: research networks, quantum computers, grand challenges, and a new **Sovereign Tech Equity Fund**. Fair enough. That is most of the text.
 
-But tucked into Chapter V of the [proposal](https://digital-strategy.ec.europa.eu/en/library/proposal-quantum-act), COM(2026) 965, are a handful of articles that matter far more to anyone who ships software into Europe than any quantum computer will for a while yet. They turn the EU's post-quantum cryptography roadmap from a recommendation into a Regulation, and they make "supports post-quantum cryptography and crypto-agility" a condition for selling to a large slice of the public sector.
+But tucked into Chapters II and III of the [proposal](https://digital-strategy.ec.europa.eu/en/library/proposal-quantum-act), COM(2026) 965, are a handful of articles that matter far more to anyone who ships software into Europe than any quantum computer will for a while yet. They would require Member States to implement their roadmap commitments, allow binding transition milestones to be set by delegated act, and make "supports post-quantum cryptography and crypto-agility" a condition for selling to a large slice of the public sector.
 
 Here is what the proposal actually says, what it does not say, and why the honest answer to "are we ready?" is a [CBOM](/faq/what-is-a-cbom/) sitting next to your [SBOM](/what-is-sbom/).
 
@@ -55,15 +55,15 @@ Article 21(1) requires public administration entities in scope of [NIS2](/compli
 
 The rest of the article fills in the shape:
 
-| Paragraph | What it says                                                                                                                                                                                                                                     |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 21(2)     | The Commission sets the technical requirements by implementing act, taking into account ENISA's "Agreed Cryptographic Mechanisms" list                                                                                                           |
-| 21(3)     | Which products are covered depends on system criticality: data sensitivity, migration time and effort, and the societal and economic impact of a compromise                                                                                      |
-| 21(4)     | Where suitable PQC solutions do not exist yet, contracts may be awarded only if the product supports crypto-agility **and includes a documented migration plan**                                                                                 |
-| 21(5)     | Where crypto-agility is not technically feasible, a limited exception needs a documented technical and security-risk assessment, compensating measures and, where relevant, upgrade milestones. "Cost considerations alone shall not justify" it |
-| 21(6)     | Member States must encourage other public administrations to do the same                                                                                                                                                                         |
+| Paragraph | What it says                                                                                                                                                                                                                                                                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 21(2)     | The Commission sets the technical requirements by implementing act, taking into account ENISA's "Agreed Cryptographic Mechanisms" list                                                                                                                                                                                                                 |
+| 21(3)     | Which products are covered depends on system criticality: data sensitivity, migration time and effort, and the societal and economic impact of a compromise                                                                                                                                                                                            |
+| 21(4)     | Where suitable PQC solutions do not exist yet, contracts may be awarded only if the product supports crypto-agility **and includes a documented migration plan**                                                                                                                                                                                       |
+| 21(5)     | Where crypto-agility is not technically feasible, a limited exception requires a documented technical and security-risk assessment showing no suitable secure alternative exists, compensating measures and, where relevant, time-bound upgrade or replacement milestones. It does not waive applicable PQC requirements; cost alone cannot justify it |
+| 21(6)     | Member States must encourage other public administrations to do the same                                                                                                                                                                                                                                                                               |
 
-Recital 28 goes further and says Member States should encourage entities in the NIS2 Annex I and Annex II sectors, which is energy, transport, banking, health, digital infrastructure, manufacturing and the rest, to apply the same procurement limits.
+Recital 28 goes further and says Member States should encourage entities in the NIS2 Annex I and Annex II sectors to apply the same procurement limits. These include energy, transport, banking, health, digital infrastructure and specified manufacturing subsectors, among others; the entity types are defined in the [NIS2 annexes](https://eur-lex.europa.eu/eli/dir/2022/2555/oj).
 
 The proposal defines crypto-agility precisely, and it is worth reading slowly: "the ability to replace or adjust cryptographic algorithms across systems and components, including protocols, applications, software, hardware, firmware, and infrastructure, without compromising security and with no or minimal disruption to ongoing operations."
 
@@ -91,13 +91,13 @@ Article 25 has the Commission coordinate entities in the NIS2 high-criticality a
 
 ## The CBOM Anchor
 
-The proposed Regulation does not use the words "cryptographic inventory" or "CBOM". The roadmap it makes binding does, and it does so in the very first step.
+The proposed Regulation does not mandate a CBOM. Its accompanying Legislative Financial and Digital Statement explicitly says that the Act does not require transmission of detailed cryptographic inventories. The roadmap that Article 24 refers to does recommend CBOMs, among its First Steps.
 
 Under **"Support mature cryptographic asset management"**, the roadmap calls it "a first essential step and 'no-regret' move for every entity" to "create and maintain current inventories of assets that perform cryptographic operations and of assets that have cryptographic operations performed on them". Then:
 
 > Using a standardised format for a cryptographic inventory, like CBOM (Cryptographic Bill of Materials, an extension of the SBOM standard), is recommended.
 
-That is an EU-level document, endorsed by the NIS Cooperation Group, now incorporated by reference into a proposed Regulation, telling every entity to start with a CBOM. The explanatory memorandum to the Act describes the same lifecycle in its own words: the transition "involves identifying cryptographic dependencies and risks, developing and validating interoperable and crypto-agile solutions, integrating PQC requirements into procurement, and progressively migrating existing systems".
+That is an EU-level document from the NIS Cooperation Group, referenced by Article 24 of a proposed Regulation, recommending inventories for every entity and naming CBOM as one suitable standardised format. Article 24 would bind Member States to timely implementation of their commitments; it does not turn every roadmap recommendation into a direct obligation on every supplier. The explanatory memorandum to the Act describes the same lifecycle in its own words: the transition "involves identifying cryptographic dependencies and risks, developing and validating interoperable and crypto-agile solutions, integrating PQC requirements into procurement, and progressively migrating existing systems".
 
 Step one is the inventory. Everything else in that sentence depends on it.
 
@@ -135,7 +135,7 @@ It would be easy to oversell this, so let us not.
 - **It is a proposal.** Parliament and the Council will now negotiate it under the ordinary legislative procedure. The articles above can change, shrink or disappear. The six-month procurement clock only starts once a final Regulation is published and in force.
 - **The procurement duty is narrow at first.** Article 21(1) binds public administration entities in scope of NIS2. Everyone else is "encouraged". If you do not sell to European governments, the direct obligation does not touch you.
 - **"Supports PQC" is not defined yet.** That comes later in implementing acts, built on ENISA's Agreed Cryptographic Mechanisms. Nobody can tell you today what evidence a buyer will be required to collect.
-- **There is no CBOM mandate.** Neither the Act nor the roadmap requires a CBOM. The roadmap recommends one. A spreadsheet is still legally a cryptographic inventory, for now.
+- **There is no CBOM mandate.** Neither the Act nor the roadmap requires a CBOM. The roadmap recommends one. The proposal specifies no mandatory inventory format; any other applicable inventory obligations still need to be checked.
 - **CBOM tooling is young.** Generators disagree on how to represent the same asset, and coverage of binaries and firmware is patchy. That is a real cost, and part of why it pays to start before a deadline makes it urgent.
 
 All of which is a defensible reason to wait for the final text. We would still argue against it, for one reason: every useful answer to a future implementing act starts with knowing where your cryptography is, and the roadmap's own description of that step is "no-regret". If the Act passes as written, suppliers will be asked to show PQC support or a documented migration plan. If it is watered down, the roadmap milestones, the [CRA](/compliance/eu-cra/), and the UK and Singapore regulators are still pointing at the same inventory.
