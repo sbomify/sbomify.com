@@ -128,6 +128,8 @@ In CycloneDX they are not even separate formats. CBOM is part of the [CycloneDX 
 
 Security posture is the join between them. A product with a clean SBOM and RSA everywhere is not ready for 2030. A product with ML-KEM in its CBOM, implemented by a library version with a known critical vulnerability, is not secure today.
 
+One honest caveat, because a buyer's auditor will raise it if we do not. An inventory is evidence, not proof. A CBOM that lists ML-KEM says the capability is in the build; it does not say the deployed system negotiates it, that the server config did not quietly fall back to classical key exchange, or that the migration works under real traffic. Those answers still come from testing: handshake scans, configuration checks, interoperability runs. What the CBOM and SBOM give you is the list of what to test, and a record of what you claimed, release by release, to check the test results against.
+
 ## What the Proposal Does Not Do (Yet)
 
 It would be easy to oversell this, so let us not.
