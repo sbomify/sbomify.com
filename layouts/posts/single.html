@@ -13,7 +13,7 @@
         {{- $authorName := . -}}
         {{- $authorFound := false -}}
         {{- $authorSlug := "" -}}
-        {{- range $key, $data := site.Data.authors -}}
+        {{- range $key, $data := hugo.Data.authors -}}
           {{- $firstName := index (split $data.display_name " ") 0 -}}
           {{- if or (eq $data.display_name $authorName) (eq $firstName $authorName) -}}
             {{- $authorFound = true -}}

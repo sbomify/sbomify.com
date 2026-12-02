@@ -7,6 +7,12 @@ on:
       - master
   schedule:
     - cron: '0 5 * * *'
+
+env:
+  # Pinned: Hugo removes deprecated features in minor releases, so "latest" can break the build.
+  # Bump deliberately after checking that `hugo --minify` builds with no errors.
+  HUGO_VERSION: "0.171.0"
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -23,10 +29,7 @@ jobs:
           fetch-depth: 0
 
       - name: Install Hugo
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          HUGO_VERSION=$(gh api repos/gohugoio/hugo/releases/latest --jq '.tag_name | ltrimstr("v")')
           curl -fsSL -o hugo.deb "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
           sudo dpkg -i hugo.deb
 
@@ -117,10 +120,7 @@ jobs:
 
       - name: Install Hugo
         id: hugo-version
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          HUGO_VERSION=$(gh api repos/gohugoio/hugo/releases/latest --jq '.tag_name | ltrimstr("v")')
           curl -fsSL -o hugo.deb "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
           sudo dpkg -i hugo.deb
           echo "version=v${HUGO_VERSION}" >> "$GITHUB_OUTPUT"

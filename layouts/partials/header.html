@@ -15,7 +15,7 @@
      /features/security-advisories/ lights Product, its first home), then
      the longest path prefix; blog posts belong to Resources. */}}
 {{ $current := "" }}
-{{ range site.Data.main.nav }}
+{{ range hugo.Data.main.nav }}
   {{ $n := . }}
   {{ if and (not $current) (eq .link $here) }}{{ $current = $n.name }}{{ end }}
   {{ range .columns }}{{ range .items }}
@@ -24,7 +24,7 @@
 {{ end }}
 {{ if not $current }}
   {{ $best := 0 }}
-  {{ range site.Data.main.nav }}
+  {{ range hugo.Data.main.nav }}
     {{ $n := . }}
     {{ $links := slice }}
     {{ with .link }}{{ $links = $links | append . }}{{ end }}
@@ -44,7 +44,7 @@
 
     <nav class="nav" aria-label="Main navigation">
       <ul class="nav-list">
-        {{ range site.Data.main.nav }}
+        {{ range hugo.Data.main.nav }}
         {{ $n := . }}
         {{ $active := eq .name $current }}
         {{ if .id }}
@@ -102,7 +102,7 @@
     <div class="wrap">
       <nav aria-label="Mobile navigation">
         <ul class="mobile-primary">
-          {{ range site.Data.main.nav }}
+          {{ range hugo.Data.main.nav }}
           {{ $active := eq .name $current }}
           {{ if .id }}
           <li>

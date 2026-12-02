@@ -49,7 +49,7 @@
         <h2 class="section-title mb-10">Advisors</h2>
 
         <div class="grid md:grid-cols-2 gap-x-12">
-          {{ range $i, $advisor := site.Data.advisors }}
+          {{ range $i, $advisor := hugo.Data.advisors }}
             <div class="border-t border-line py-8 flex flex-col sm:flex-row items-start gap-6">
 
               <div class="flex-shrink-0">
