@@ -2808,7 +2808,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .ins .integration-logos a {
@@ -2816,7 +2816,7 @@
   align-items: center;
   justify-content: center;
   height: 44px;
-  padding: 0 16px;
+  padding: 0 11px;
   border: 1px solid rgb(var(--color-navy-10));
   border-radius: 999px;
   background: rgb(var(--color-white) / 0.6);
@@ -2852,7 +2852,7 @@
 
   .ins .integration-logos a {
     height: 38px;
-    padding: 0 12px;
+    padding: 0 10px;
   }
 
   .ins .integration-mark {
