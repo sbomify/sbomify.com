@@ -42,6 +42,10 @@ A version often includes something you maintain as a separate product, such as a
 
 If you upload from CI with [sbomify-action](/sbomify-action/publishing/), setting `PRODUCT_RELEASE` tags each uploaded SBOM into a release and creates the release if it does not exist yet.
 
+### Replacing an artifact in a release
+
+A release holds one artifact of each kind per component. Through the API (`POST /api/v1/releases/<release_id>/artifacts`), adding an SBOM or document when the release already has one of the same kind from that component is refused with a `409 Conflict`, so a release is never overwritten by accident. To swap it on purpose, send `"replace": true` with the `sbom_id` or `document_id`. The response says which artifact it replaced. Adding an SBOM or document that does not exist gets a 404.
+
 ### How versioning works
 
 Component SBOMs and product releases are versioned independently. For example, your product `v2.1.0` might include a backend component at `v1.8.3` and a frontend at `v3.0.1`. The same component SBOM can also be shared across multiple product releases - if two products ship the same library version, there's no need to upload it twice.

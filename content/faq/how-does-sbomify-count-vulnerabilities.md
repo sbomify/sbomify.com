@@ -26,9 +26,16 @@ That is now corrected, so expect the totals to drop, in many cases substantially
 
 - **The latest SBOM of each component.** Version 3 of a component's SBOM supersedes versions 1 and 2. If you upload the same build as both CycloneDX and SPDX, the newest upload is the one counted, so the build is not counted twice.
 - **Findings from your enabled scanners**, whether that is the built-in OSV scanning or [Dependency Track](/faq/how-do-i-enable-vulnerability-scanning/). When both report the same advisory for the same package, or report it under different ids (a CVE and its GHSA alias), it is merged into one finding.
-- **Minus anything covered by VEX.** Findings you have marked `not_affected` or `false_positive` are suppressed, so the dashboard shows triaged exposure rather than raw scanner output. See [How do I use VEX with sbomify?](/faq/how-do-i-use-vex/).
+- **The newest run of each scanner.** When a scanner has run several times on the same SBOM, only its latest results count.
+- **Minus anything covered by VEX.** Findings you have marked `not_affected` or `false_positive` are suppressed, so the dashboard shows triaged exposure rather than raw scanner output. They do not count toward the open vulnerability count either. See [How do I use VEX with sbomify?](/faq/how-do-i-use-vex/).
 
 Skipped assessments are reported as skipped rather than counted as problems, so a scan that could not run does not inflate or deflate your posture.
+
+## Drilling down through the API
+
+The vulnerability drill-down endpoint (`GET /api/v1/vulnerability-scanning/workspaces/<workspace_key>/vulnerability-drill-down`) lists the findings behind a number, filtered by date, severity (including `info`) or scanner. It follows the same rules as the totals: each component at its newest SBOM, and the newest run of each scanner.
+
+A filter it cannot use, such as an unknown filter type, a severity that does not exist or a date it cannot read, gets a `400 Bad Request`. It used to return unfiltered results or a 404.
 
 ## Release-scoped counts
 
