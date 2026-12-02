@@ -29,7 +29,7 @@
 {{- else if eq .Name "dawn-cta" -}}
   {{- $s = printf "**%s** %s [Book a demo](https://app.sbomify.com/enterprise-contact/) or [start free](https://app.sbomify.com)." (.Get "title") (.Get "text" | default "") -}}
 {{- else if eq .Name "integration-logos" -}}
-  {{- $s = printf "%s: [GitHub](/features/integrations/#github), [GitLab](/features/integrations/#gitlab), [Bitbucket](/features/integrations/#bitbucket), [Docker](/features/integrations/#docker), [Google OSV](/features/integrations/), [Dependency-Track](/features/integrations/) and [Ecosyste.ms](/features/integrations/)." (.Get "label" | default "Integrates with") -}}
+  {{- $s = printf "%s: [GitHub](/features/integrations/#github), [GitLab](/features/integrations/#gitlab), [Bitbucket](/features/integrations/#bitbucket), [Docker](/features/integrations/#docker), [Google OSV](/features/integrations/), [Dependency-Track](/features/integrations/), [Ecosyste.ms](/features/integrations/), [Slack](/features/integrations/) and [Vanta](/features/integrations/)." (.Get "label" | default "Integrates with") -}}
 {{- else if eq .Name "check-list-item" -}}
   {{- $s = printf "- **%s**: %s" (.Get "title") (.Get "description") -}}
 {{- end -}}
