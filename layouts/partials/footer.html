@@ -11,9 +11,9 @@
       <p>From SBOM to security disclosure. Product security for every release you support, built for the EU Cyber Resilience Act.</p>
       <div class="social">
         {{ range slice
-          (dict "url" site.Data.main.social.github "icon" "github" "label" "sbomify on GitHub")
-          (dict "url" site.Data.main.social.linkedIn "icon" "linkedin" "label" "sbomify on LinkedIn")
-          (dict "url" site.Data.main.social.slack "icon" "slack" "label" "Join the sbomify Slack community") }}
+          (dict "url" hugo.Data.main.social.github "icon" "github" "label" "sbomify on GitHub")
+          (dict "url" hugo.Data.main.social.linkedIn "icon" "linkedin" "label" "sbomify on LinkedIn")
+          (dict "url" hugo.Data.main.social.slack "icon" "slack" "label" "Join the sbomify Slack community") }}
           <a href="{{ .url }}"{{ partial "link-attrs.html" (dict "url" .url "rel" "noopener noreferrer" "target" "_blank") }}>
             {{ partial "icon.html" (dict "name" .icon "class" "w-[18px] h-[18px]") }}
             <span class="sr-only">{{ .label }}</span>
@@ -63,7 +63,7 @@
         <li><a href="/case-studies/">Case Studies</a></li>
         <li><a href="https://trust.sbomify.com/" target="_blank" rel="noopener noreferrer">Public Trust Center</a></li>
         <li><a href="{{ site.Params.statusURL }}">System status</a></li>
-        <li><a href="{{ site.Data.main.social.slack }}"{{ partial "link-attrs.html" (dict "url" site.Data.main.social.slack "rel" "noopener noreferrer" "target" "_blank") }}>Slack community</a></li>
+        <li><a href="{{ hugo.Data.main.social.slack }}"{{ partial "link-attrs.html" (dict "url" hugo.Data.main.social.slack "rel" "noopener noreferrer" "target" "_blank") }}>Slack community</a></li>
       </ul>
     </nav>
   </div>

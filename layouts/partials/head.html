@@ -254,7 +254,7 @@
     "author": {
       "@type": "Person",
       "name": "{{ with .Params.author }}{{ with .display_name }}{{ . }}{{ end }}{{ end }}",
-      "url": "{{ $authorName := "" }}{{ with .Params.author }}{{ with .display_name }}{{ $authorName = . }}{{ end }}{{ end }}{{ range $key, $data := site.Data.authors }}{{ if eq $data.display_name $authorName }}{{ site.BaseURL }}authors/{{ $data.slug }}/{{ end }}{{ end }}"
+      "url": "{{ $authorName := "" }}{{ with .Params.author }}{{ with .display_name }}{{ $authorName = . }}{{ end }}{{ end }}{{ range $key, $data := hugo.Data.authors }}{{ if eq $data.display_name $authorName }}{{ site.BaseURL }}authors/{{ $data.slug }}/{{ end }}{{ end }}"
     },
     "publisher": {
       "@type": "Organization",

@@ -13,7 +13,7 @@
     <div class="pb-16 lg:pb-24">
       <div class="rows">
         {{ range .Pages }}
-          {{ $author := index site.Data.authors .Params.author_key }}
+          {{ $author := index hugo.Data.authors .Params.author_key }}
           {{ if $author }}
           <a href="{{ .RelPermalink }}" class="group py-8 flex flex-col md:flex-row md:items-center gap-6 md:gap-10 no-underline">
             <div class="flex-shrink-0">
@@ -38,7 +38,7 @@
     </div>
   </div>
 {{ else }}
-{{ $author := index site.Data.authors .Params.author_key }}
+{{ $author := index hugo.Data.authors .Params.author_key }}
 
 {{/* Schema.org Person markup */}}
 <script type="application/ld+json">

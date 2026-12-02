@@ -10,7 +10,7 @@
 {{- $same := where $later ".Params.categories" "intersect" ($first.Params.categories | default slice) -}}
 {{- $other := complement $same $later -}}
 {{- $side := slice $first (index $other 0) -}}
-{{- $authors := site.Data.authors -}}
+{{- $authors := hugo.Data.authors -}}
 {{- define "partials/home-post-author.html" -}}
   {{- $name := .name -}}
   {{- $img := "" -}}

@@ -8,7 +8,7 @@
 {{- else if and (eq .Kind "section") (eq .Section "posts") -}}
   {{- $paginator = .Paginate (where site.RegularPages "Section" "posts") -}}
 {{- else if and (eq .Kind "section") .Params.author_key -}}
-  {{- with index site.Data.authors .Params.author_key -}}
+  {{- with index hugo.Data.authors .Params.author_key -}}
     {{- $paginator = $.Paginate (where (where site.RegularPages "Section" "posts") ".Params.author.display_name" .display_name) -}}
   {{- end -}}
 {{- end -}}

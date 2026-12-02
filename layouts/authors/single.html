@@ -1,5 +1,5 @@
 {{ define "main" }}
-{{ $author := index site.Data.authors .Params.author_key }}
+{{ $author := index hugo.Data.authors .Params.author_key }}
 
 {{/* Schema.org Person markup */}}
 <script type="application/ld+json">

@@ -13,7 +13,7 @@
   page is the SBOM checker.
 */ -}}
 {{ define "main" }}
-{{- $build := site.Data.sbom_checker -}}
+{{- $build := hugo.Data.sbom_checker -}}
 {{- $c := .Params.checker | default dict -}}
 {{- $kind := $c.kind | default "sbom" -}}
 {{- $noun := upper $kind -}}
