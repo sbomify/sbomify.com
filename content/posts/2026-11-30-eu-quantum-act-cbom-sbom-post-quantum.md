@@ -29,9 +29,9 @@ date: 2026-11-30
 slug: eu-quantum-act-cbom-sbom-post-quantum
 ---
 
-On 25 November the European Commission [proposed the Quantum Act](https://digital-strategy.ec.europa.eu/en/news/commission-proposes-quantum-act-and-new-sovereign-tech-equity-fund-strengthen-europes-industrial). The majority of reports have followed predictable paths: research networks, quantum computing, grand challenges, and a newly established **Sovereign Tech Equity Fund**. That covers most of the document.
+On 25 November the European Commission [proposed the Quantum Act](https://digital-strategy.ec.europa.eu/en/news/commission-proposes-quantum-act-and-new-sovereign-tech-equity-fund-strengthen-europes-industrial). The majority of reports have followed predictable paths: research networks, quantum computing, grand challenges, and a proposed **Sovereign Tech Equity Fund**. That covers most of the document.
 
-However, buried within Chapters II and III of the [proposal](https://digital-strategy.ec.europa.eu/en/library/proposal-quantum-act), COM(2026) 965, lie several articles that matter far more to developers shipping software into Europe than any quantum computer will for some time yet. These provisions would oblige Member States to enact their roadmap pledges, permit delegated acts to establish binding transition deadlines, and make "supports post-quantum cryptography and crypto-agility" a prerequisite for selling to a substantial portion of the public sector.
+However, buried within Chapters II and III of the [proposal](https://digital-strategy.ec.europa.eu/en/library/proposal-quantum-act), COM(2026) 965, lie several articles that matter far more to developers shipping software into Europe than any quantum computer will for some time yet. These provisions would require Member States to implement their roadmap commitments, permit delegated acts to establish binding transition deadlines, and make "supports post-quantum cryptography and crypto-agility" a prerequisite for selling to a substantial portion of the public sector.
 
 Below is the actual content of the proposal, its omissions, and why the truthful response to "are we ready?" involves a [CBOM](/faq/what-is-a-cbom/) positioned beside your [SBOM](/what-is-sbom/).
 
@@ -55,15 +55,15 @@ Article 21(1) mandates that public administration entities covered by [NIS2](/co
 
 The remainder of the article defines the specifics:
 
-| Paragraph | What it says                                                                                                                                                                                                                                                                                                                                                                 |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 21(2)     | The Commission establishes technical specifications via implementing acts, taking into account ENISA's "Agreed Cryptographic Mechanisms" list                                                                                                                                                                                                                                |
-| 21(3)     | Product coverage hinges on system criticality: data sensitivity, migration time and effort, and the societal/economic consequences of a breach                                                                                                                                                                                                                               |
-| 21(4)     | In the absence of viable PQC options, contracts are permissible only if the solution supports crypto-agility **and includes a documented migration plan**                                                                                                                                                                                                                    |
-| 21(5)     | When technical feasibility precludes crypto-agility, a narrow exception mandates a documented technical and security-risk evaluation proving no suitable secure alternative exists, outlining compensating controls and, as applicable, time-limited replacement or upgrade targets. This does not exempt applicable PQC rules; financial cost is insufficient justification |
-| 21(6)     | Member States must encourage other public bodies to follow suit                                                                                                                                                                                                                                                                                                              |
+| Paragraph | What it says                                                                                                                                                                                                                                                                                                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 21(2)     | The Commission sets the technical requirements by implementing act, taking into account ENISA's "Agreed Cryptographic Mechanisms" list                                                                                                                                                                                                                 |
+| 21(3)     | Which products are covered depends on system criticality: data sensitivity, migration time and effort, and the societal and economic impact of a compromise                                                                                                                                                                                            |
+| 21(4)     | Where suitable PQC solutions do not exist yet, contracts may be awarded only if the product supports crypto-agility **and includes a documented migration plan**                                                                                                                                                                                       |
+| 21(5)     | Where crypto-agility is not technically feasible, a limited exception requires a documented technical and security-risk assessment showing no suitable secure alternative exists, compensating measures and, where relevant, time-bound upgrade or replacement milestones. It does not waive applicable PQC requirements; cost alone cannot justify it |
+| 21(6)     | Member States must encourage other public administrations to do the same                                                                                                                                                                                                                                                                               |
 
-Recital 28 goes further, saying Member States should encourage entities within NIS2 Annex I and Annex II sectors to apply similar procurement restrictions. These cover energy, transport, finance, healthcare, digital infrastructure, and specific manufacturing industries, plus others; the relevant entity classifications are detailed in the [NIS2 annexes](https://eur-lex.europa.eu/eli/dir/2022/2555/oj).
+Recital 28 goes further, saying Member States should encourage entities within NIS2 Annex I and Annex II sectors to apply the same procurement restrictions. These cover energy, transport, banking, health, digital infrastructure, and specified manufacturing subsectors, plus others; the relevant entity classifications are detailed in the [NIS2 annexes](https://eur-lex.europa.eu/eli/dir/2022/2555/oj).
 
 The proposal spells out crypto-agility with precision, best read carefully: "the ability to replace or adjust cryptographic algorithms across systems and components, including protocols, applications, software, hardware, firmware, and infrastructure, without compromising security and with no or minimal disruption to ongoing operations."
 
@@ -73,21 +73,21 @@ Observe that the definition targets _components_. You cannot assert the ability 
 
 Article 24(1) states that Member States "shall ensure the timely implementation of their commitments" under the EU's [Coordinated Implementation Roadmap for the Transition to Post-Quantum Cryptography](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography). They are required to submit readiness reports to the Commission six months post-entry into force, followed by annual submissions thereafter (24(3)).
 
-Furthermore, regarding 24(5): should the Commission determine that binding rules are needed, "in particular in light of significant delays", it can enact delegated acts "establishing specific milestones and timelines for that transition."
+Furthermore, regarding 24(5): should the Commission determine that binding rules are needed, "in particular in light of significant delays", it may adopt delegated acts "establishing specific milestones and timelines for that transition."
 
-The timeline outlined in the proposal is as follows:
+The roadmap dates, as recited in the proposal, are:
 
-| By               | What should be done                                                                                                                       |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| 31 December 2026 | Initial national PQC transition roadmaps established; first steps taken; pilots and planning for high- and medium-risk scenarios launched |
-| 31 December 2030 | Completion of the PQC shift for **high-risk** applications; default activation of quantum-safe software and firmware upgrades             |
-| 31 December 2035 | Finalization of the transition for **medium-risk** applications, alongside low-risk ones to the extent possible                           |
+| By               | What should be done                                                                                                                  |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| 31 December 2026 | First Steps done; initial national PQC transition roadmaps in place; planning and pilots for high- and medium-risk use cases started |
+| 31 December 2030 | PQC transition for **high-risk** use cases completed; quantum-safe software and firmware upgrades enabled by default                 |
+| 31 December 2035 | Transition for **medium-risk** use cases completed, and low-risk ones as far as feasible                                             |
 
-The initial deadline is just one month away.
+The first of those is a month away.
 
 ### Article 25: critical sectors are pulled in
 
-Article 25 directs the Commission to coordinate entities within NIS2 high-criticality domains and other vital sectors "to meet the objectives and milestones set out in the coordinated implementation roadmap". When paired with recital 28, the mandate is clear: procurement requirements begin with public bodies, with that expectation extending outward to their vendors.
+Article 25 directs the Commission to coordinate entities within NIS2 sectors of high criticality and other critical sectors "to meet the objectives and milestones set out in the coordinated implementation roadmap". Together with recital 28, this points toward wider uptake: the procurement condition starts with in-scope public administrations, while other critical-sector entities are encouraged to apply the same limits.
 
 ## The CBOM Anchor
 
@@ -97,7 +97,7 @@ Under **"Support mature cryptographic asset management"**, the roadmap calls it 
 
 > Using a standardised format for a cryptographic inventory, like CBOM (Cryptographic Bill of Materials, an extension of the SBOM standard), is recommended.
 
-This guidance comes from an EU-level document by the NIS Cooperation Group, cited in Article 24 of the proposed Regulation. It advises all entities to maintain inventories and identifies CBOM as a fitting standardised format. Although Article 24 would require Member States to implement their pledges promptly, it does not convert every roadmap suggestion into a binding duty for each supplier. The explanatory memorandum for the Act outlines this same lifecycle using its own phrasing: the transition "involves identifying cryptographic dependencies and risks, developing and validating interoperable and crypto-agile solutions, integrating PQC requirements into procurement, and progressively migrating existing systems".
+This guidance comes from an EU-level document by the NIS Cooperation Group, cited in Article 24 of the proposed Regulation. It advises all entities to maintain inventories and identifies CBOM as a fitting standardised format. Although Article 24 would require Member States to ensure the timely implementation of their commitments, it does not convert every roadmap suggestion into a binding duty for each supplier. The explanatory memorandum for the Act outlines this same lifecycle using its own phrasing: the transition "involves identifying cryptographic dependencies and risks, developing and validating interoperable and crypto-agile solutions, integrating PQC requirements into procurement, and progressively migrating existing systems".
 
 The initial phase is compiling the inventory. All subsequent actions in that statement rely on it.
 
@@ -109,9 +109,9 @@ This is often the part overlooked. A CBOM addresses _what cryptography_ exists. 
 
 Imagine your product's CBOM lists RSA-2048 key exchange and ECDSA P-256 signatures. That is helpful. Now attempt to act on that information:
 
-- **Which component brings it in?** Is it your custom code, a TLS library, a bundled SDK, or the bootloader in the firmware? Whatever you upgrade or swap out counts as a component, and all components reside within your SBOM.
+- **Which component brings it in?** Is it your custom code, a TLS library, a bundled SDK, or the bootloader in the firmware? Whatever you upgrade or swap out counts as a component, and your SBOM records the components you ship.
 - **Which versions are impacted?** When a procurement specialist asks "does version 4.2 support PQC?", they are asking about a product release; so does a CRA vulnerability report. Your SBOM archive tracks by version, meaning the answer must also be version-specific.
-- **Has the patch been deployed?** Moving to ML-KEM typically requires updating a cryptographic library. Evidence that this upgrade reached users is found in the released version's SBOM, which lists the new library, and its CBOM, which shows the new algorithm.
+- **Did the fix ship?** Moving to ML-KEM typically requires updating a cryptographic library. Evidence that this upgrade reached users is found in the released version's SBOM, which lists the new library, and its CBOM, which shows the new algorithm.
 - **Is the crypto library itself flawed?** Many real-world cryptographic breakdowns stem from implementation bugs rather than flaws in the algorithms themselves. This falls under standard SBOM vulnerability matching, and it remains relevant even if the algorithm is post-quantum.
 
 These two documents address distinct questions regarding the same release:
@@ -124,28 +124,28 @@ These two documents address distinct questions regarding the same release:
 | Regulatory hook (EU) | [CRA](/compliance/eu-cra/) Annex I, Part II              | EU PQC roadmap, Quantum Act Art. 21 and 24                       |
 | Proof of remediation | New component version in the shipped release             | New algorithm in the shipped release                             |
 
-In CycloneDX, these are not even distinct formats. The CBOM is included in the [CycloneDX specification](https://cyclonedx.org/capabilities/cbom/); cryptographic assets function as components and can maintain dependency links to the libraries that execute them. Describing it as "an extension of the SBOM standard", per the roadmap, is correct.
+In CycloneDX, these are not even distinct formats. The CBOM is included in the [CycloneDX specification](https://cyclonedx.org/capabilities/cbom/); cryptographic assets function as components and can maintain dependency links to the libraries that execute them. Describing it as "An extension of the SBOM standard", per the roadmap, is correct.
 
 Security posture acts as the bridge between them. A product boasting a clean SBOM but relying entirely on RSA is not prepared for 2030. Conversely, a product featuring ML-KEM in its CBOM, yet built with a library version harboring a known critical flaw, is not secure right now.
 
-One honest reservation, because a buyer's auditor will raise it if we do not. An inventory serves as evidence, not absolute proof. A CBOM listing ML-KEM indicates the capability exists in the build; it does not confirm that the live system negotiates it, that the server configuration did not silently revert to classical key exchange, or that the migration functions under actual traffic. Those answers still require testing: handshake scans, configuration audits, and interoperability runs. The CBOM and SBOM provide the checklist of what to test and a record of your claims, release by release, allowing you to verify results against those assertions.
+One honest reservation, because a buyer's auditor will raise it if we do not. An inventory serves as evidence, not proof of deployed PQC. A CBOM listing ML-KEM indicates the capability exists in the build; it does not confirm that the live system negotiates it, that the server configuration did not silently revert to classical key exchange, or that the migration functions under actual traffic. Those answers still require testing: handshake scans, configuration audits, and interoperability runs. The CBOM and SBOM provide the checklist of what to test and a record of your claims, release by release, allowing you to verify results against those assertions.
 
 ## What the Proposal Does Not Do (Yet)
 
 It would be simple to overhype this, so let us avoid that.
 
 - **This is merely a proposal.** The Council and Parliament must now negotiate it via the ordinary legislative procedure. The articles listed above may shrink, vanish, or be altered entirely. The six-month procurement timer does not begin until a final Regulation is officially published and in force.
-- **The obligation to procure is initially limited.** Article 21(1) restricts binding duties to public administration bodies falling under NIS2; all others are merely "encouraged." If you do not sell to European state entities, the direct mandate does not apply to you.
-- **"Supports PQC" remains undefined.** This definition will appear later in implementing acts, relying on ENISA's Agreed Cryptographic Mechanisms. No one can specify today what proof a purchaser will need to gather.
+- **The obligation to procure is initially limited.** Article 21(1) restricts binding duties to public administration bodies falling under NIS2; all others are merely "encouraged". If you do not sell to European state entities, the direct mandate does not apply to you.
+- **"Supports PQC" remains undefined.** This definition will appear later in implementing acts, relying on ENISA's Agreed Cryptographic Mechanisms. No one can specify today what evidence a purchaser will be required to collect.
 - **No CBOM requirement exists.** Neither the Act nor the roadmap mandates a CBOM; the roadmap only suggests one. The proposal outlines no compulsory inventory format; any other applicable duties regarding inventories must still be verified.
 - **CBOM software is immature.** Generators disagree on how to depict the same asset, and coverage of binaries and firmware remains inconsistent. This represents a genuine cost, and part of why it pays to start before a deadline makes it urgent.
 
-All of this provides a defensible rationale for waiting until the final text arrives. We would still oppose that delay, however, because every useful response to a future implementing act begins with understanding your cryptography landscape, and the roadmap describes this step as "no-regret." If the Act passes unchanged, suppliers will be required to demonstrate PQC support or present a documented migration strategy. If it is weakened, the roadmap milestones, the [CRA](/compliance/eu-cra/), and regulators in the UK and Singapore still point toward the same inventory.
+All of this provides a defensible rationale for waiting until the final text arrives. We would still oppose that delay, however, because every useful response to a future implementing act begins with understanding your cryptography landscape, and the roadmap describes this step as "no-regret". If the Act passes unchanged, suppliers in covered procurements will be asked to show PQC support or, where suitable PQC solutions are not yet available, crypto-agility and a documented migration plan. If it is weakened, the roadmap milestones, the [CRA](/compliance/eu-cra/), and regulators in the UK and Singapore still point toward the same inventory.
 
 ## What To Do Now
 
 1. **Create a CBOM for a single product.** Select the item most likely to appear in a public-sector tender. Tools such as [cbomkit](https://github.com/PQCA/cbomkit) and [cdxgen](https://github.com/CycloneDX/cdxgen) can generate CycloneDX CBOMs from source code. Validate the results using our free [CBOM validator](/tools/cbom-checker/).
-2. **Produce it per release, not quarterly.** The inventory must specify "which version," just as your SBOMs do. Generate both in CI for every release and store them together.
+2. **Produce it per release, not quarterly.** The inventory must specify "which version", just as your SBOMs do. Generate both in CI for every release and store them together.
 3. **Associate cryptography with components.** For each quantum-vulnerable algorithm, identify the specific component and version delivering it. This forms your migration backlog, prioritized by products remaining longest in the field.
 4. **Draft the migration plan immediately.** Article 21(4) requests "a documented migration plan" where PQC is unavailable. The roadmap asks that products expected to last beyond 2030 be upgradable to PQC, utilizing post-quantum signatures to protect the update mechanism. If you distribute firmware, this final point applies to you.
 5. **Prepare to share it.** A purchaser asking about PQC support will want more than a single sentence in a tender response. Providing a CBOM and SBOM for the specific release they are acquiring offers a superior answer.
@@ -154,7 +154,7 @@ All of this provides a defensible rationale for waiting until the final text arr
 
 sbomify keeps SBOMs and CBOMs together side-by-side, organized by component and release. Upload a CycloneDX CBOM, or let [sbomify-action](https://github.com/sbomify/sbomify-action) transmit one from CI, and it will be automatically detected and converted into a crypto-asset inventory. Each asset is evaluated against NIST post-quantum guidance, and the workspace **Cryptography** page displays which components face risk and which quantum-vulnerable algorithms to migrate first. Even crypto assets embedded within standard SBOMs are captured.
 
-Since the CBOM resides next to the SBOM for the same release, the questions above become simple lookups: which releases still utilize RSA key exchange, which component introduces it, whether that component has known flaws, and whether the release intended to fix the issue actually shipped. When a client or public buyer requests proof, your [Trust Center](/faq/what-is-a-trust-center/) can publish CBOMs alongside SBOMs and VEX using identical access controls, exposing them via the [Transparency Exchange API](/faq/how-do-i-enable-tea-in-sbomify/).
+Since the CBOM resides next to the SBOM for the same release, the questions above become simple lookups: which releases still utilize RSA key exchange, which component introduces it, whether that component has known flaws, and whether the release intended to fix the issue actually shipped. When a client or public buyer requests evidence, your [Trust Center](/faq/what-is-a-trust-center/) can publish CBOMs alongside SBOMs and VEX using identical access controls, exposing them via the [Transparency Exchange API](/faq/how-do-i-enable-tea-in-sbomify/).
 
 More background: [what a CBOM is and how sbomify supports it](/faq/what-is-a-cbom/), and [the release where sbomify went quantum-ready](/2026/07/07/announcing-sbomify-v26-7-0-the-one-that-gets-quantum-ready/).
 
