@@ -2,6 +2,8 @@
 
 url: /compliance/
 title: "The Ultimate SBOM Compliance Guide (2026)"
+aliases:
+  - /blog/the-ultimate-sbom-compliance-guide/
 description: "Complete SBOM compliance guide covering the CISA 2026 minimum elements, NIST 800-53, NIST 800-171, EU Cyber Resilience Act (CRA), NIS2 Directive, UK Software Security Code of Practice, FDA medical device requirements, and PCI DSS 4.0. Includes CycloneDX and SPDX schema mappings."
 tldr: "SBOM compliance requirements vary by jurisdiction and industry. In the US, the CISA 2026 minimum elements replaced the NTIA 2021 baseline on 29 July 2026, adding component hashes, licences, and SBOM document metadata. In the EU, the Cyber Resilience Act legally requires SBOMs for digital products, while NIS2 mandates supply chain security. The UK's Software Security Code of Practice offers voluntary guidance. Use CycloneDX or SPDX format – both are widely accepted across all frameworks."
 ---
