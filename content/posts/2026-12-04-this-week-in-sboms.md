@@ -11,9 +11,12 @@ author:
   display_name: Cowboy Neil
   login: Cowboy Neil
   url: https://sbomify.com
+image: /assets/images/blog/this-week-in-sboms-2026-12-04-social.jpg
 date: 2026-12-04
 slug: this-week-in-sboms-2026-12-04
 ---
+
+![This Week in SBOMs, 4 December 2026: software supply chain security, regulation and standards, with a cryptographic inventory theme.](/assets/images/blog/this-week-in-sboms-2026-12-04.webp)
 
 This is the seventh **This Week in SBOMs**, covering **Saturday 28 November to Friday 4 December 2026**. [Last week](/2026/11/27/this-week-in-sboms-2026-11-27/) was about build pipelines. This week the component everyone had to look for was not a package at all, but an algorithm. If you have been putting off a cryptographic inventory, this was the week the reasons stopped being theoretical.
 
