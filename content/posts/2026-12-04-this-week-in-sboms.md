@@ -47,28 +47,28 @@ The browsers moved faster than the regulators. On **3 December** the Chrome team
 
 **Also of interest:**
 
-- Exim 4.100.3 fixes a high-severity out-of-bounds write with no CVE yet ([oss-security](https://www.openwall.com/lists/oss-security/2026/12/01/6)). Debian's telnetd-ssl patch set has a pre-auth environment injection, [CVE-2026-141380](https://insights.sbomify.com/CVE-2026-141380/) ([oss-security](https://www.openwall.com/lists/oss-security/2026/12/02/4)): a distro-patch bug that upstream version matching gets wrong.
-- Docker Sandboxes 0.55.0 fixes [CVE-2026-136998](https://insights.sbomify.com/CVE-2026-136998/), where approving an agent kit did not bind its approved domains ([THN](https://thehackernews.com/2026/12/docker-sandboxes-flaw-lets-malicious-ai.html)).
-- Acquia disclosed that environment variables and credentials may have been copied in a November breach, according to [SecurityWeek](https://www.securityweek.com/acquia-data-breach-puts-customer-credentials-at-risk/); we did not read Acquia's own notices.
-- 1Password [says](https://1password.com/blog/update-on-nov-2026-security-incident) it has notified all affected customers; the root-cause analysis is still to come.
+- Exim version 4.100.3 resolves a high-severity out-of-bounds write that has no CVE assigned yet ([oss-security](https://www.openwall.com/lists/oss-security/2026/12/01/6)). Meanwhile, the Debian patch for telnetd-ssl contains a pre-authentication environment injection flaw identified as [CVE-2026-141380](https://insights.sbomify.com/CVE-2026-141380/) ([oss-security](https://www.openwall.com/lists/oss-security/2026/12/02/4)); a distribution-specific bug that upstream version matching gets wrong.
+- Docker Sandboxes 0.55.0 addresses [CVE-2026-136998](https://insights.sbomify.com/CVE-2026-136998/), where authorising an agent kit failed to bind its sanctioned domains ([THN](https://thehackernews.com/2026/12/docker-sandboxes-flaw-lets-malicious-ai.html)).
+- Acquia disclosed a November breach in which environment variables and credentials may have been copied, per [SecurityWeek](https://www.securityweek.com/acquia-data-breach-puts-customer-credentials-at-risk/); we have not reviewed Acquia's official statements.
+- 1Password [states](https://1password.com/blog/update-on-nov-2026-security-incident) that all impacted clients have been contacted; the root-cause analysis is still pending.
 
-**KEV.** Catalogue version 2026.12.03 added three entries in the window: Rejetto HFS [CVE-2026-61500](https://insights.sbomify.com/CVE-2026-61500/) and TYPO3 CMS [CVE-2026-125160](https://insights.sbomify.com/CVE-2026-125160/) on 30 November, and Acronis Backup [CVE-2026-87887](https://insights.sbomify.com/CVE-2026-87887/) on 3 December. The HFS entry had a three-day due date. Catching up from last Friday: Drupal [CVE-2026-136716](https://insights.sbomify.com/CVE-2026-136716/) and GeoServer [CVE-2026-120705](https://insights.sbomify.com/CVE-2026-120705/) and [CVE-2026-129243](https://insights.sbomify.com/CVE-2026-129243/) were added on 27 November. Java4Shell, [CVE-2026-114938](https://insights.sbomify.com/CVE-2026-114938/), is still not listed. Background on how to use the catalogue is in our [KEV explainer](/2025/12/30/what-is-kev-cisa-known-exploited-vulnerabilities/).
+**KEV.** The 2026.12.03 catalogue release included three items within this period: Rejetto HFS [CVE-2026-61500](https://insights.sbomify.com/CVE-2026-61500/) and TYPO3 CMS [CVE-2026-125160](https://insights.sbomify.com/CVE-2026-125160/) on 30 November, plus Acronis Backup [CVE-2026-87887](https://insights.sbomify.com/CVE-2026-87887/) on 3 December. The HFS record carried a three-day deadline. Catching up from last Friday: Drupal [CVE-2026-136716](https://insights.sbomify.com/CVE-2026-136716/), GeoServer [CVE-2026-120705](https://insights.sbomify.com/CVE-2026-120705/) and [CVE-2026-129243](https://insights.sbomify.com/CVE-2026-129243/) were added on 27 November. Java4Shell, [CVE-2026-114938](https://insights.sbomify.com/CVE-2026-114938/), remains absent from the list. Details on using the catalogue can be found in our [KEV explainer](/2025/12/30/what-is-kev-cisa-known-exploited-vulnerabilities/).
 
 ## CRA
 
-**ENISA's SRP is now v1.5 (1 December).** The [SRP page](https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp) says: "On 01 December 2026, the CRA SRP was upgraded to version 1.5. The documentation available on this site is currently being updated". There is no changelog yet, so re-read the FAQ and user manual before your next Article 14 notification.
+**ENISA's SRP is now at v1.5 (dated 1 December).** The [SRP page](https://www.enisa.europa.eu/topics/product-security/single-reporting-platform-srp) states: "On 01 December 2026, the CRA SRP was upgraded to version 1.5. The documentation available on this site is currently being updated". As no changelog exists yet, review the FAQ and user manual prior to submitting your next Article 14 notification.
 
-**Eclipse ORC: due-diligence records keyed on PURLs.** On 3 December `orcwg/cra-due-diligence` [merged](https://github.com/orcwg/cra-due-diligence/pull/29) a first draft of what a due-diligence record contains, identifying each component "by its PURL with the exact version", with a JSON Schema and validator. On the attestations side, the [PURL pull request](https://github.com/orcwg/cra-attestations/pull/45) was discussed on 4 December; the author now proposes allowing "a link to a list of them in any format; the list may be partial". _Why it matters:_ if both land, an integrator's CRA due-diligence evidence lines up with SBOM entries by identifier instead of by hand.
+**Eclipse ORC: due-diligence records based on PURLs.** On 3 December `orcwg/cra-due-diligence` [merged](https://github.com/orcwg/cra-due-diligence/pull/29) an initial draft defining the contents of a due-diligence record, which identifies every component "by its PURL with the exact version", alongside a JSON Schema and validator. Regarding attestations, the [PURL pull request](https://github.com/orcwg/cra-attestations/pull/45) was discussed on 4 December; the author now suggests permitting "a link to a list of them in any format; the list may be partial". _Why it matters:_ if both proposals succeed, an integrator's CRA due-diligence documentation will align with SBOM entries via identifier rather than manually.
 
-Otherwise quiet: no implementing or delegated act, no new harmonised standard (EN 40000-1-1 and -1-2 were published on 19 November), and the Commission's [open-source page](https://digital-strategy.ec.europa.eu/en/policies/cra-open-source) change on 30 November was a link update. Background is on our [CRA page](/compliance/eu-cra/).
+Otherwise quiet: no implementing or delegated act, no new harmonised standard (EN 40000-1-1 and -1-2 were released on 19 November), and the Commission's [open-source page](https://digital-strategy.ec.europa.eu/en/policies/cra-open-source) update on 30 November involved only a link change. Further background is available on our [CRA page](/compliance/eu-cra/).
 
 ## NIS2
 
-**BSI: one year of NIS2 in Germany (4 December).** BSI [reports](https://www.bsi.bund.de/DE/Service-Navi/Presse/Pressemitteilungen/Presse2026/261204_NIS2_resiliente-Cybernation.html) 20,141 registered entities as of 30 September and says fine proceedings have started against entities that missed the registration duty.
+**BSI: one year of NIS2 in Germany (4 December).** BSI [reports](https://www.bsi.bund.de/DE/Service-Navi/Presse/Pressemitteilungen/Presse2026/261204_NIS2_resiliente-Cybernation.html) 20,141 registered entities as of 30 September and indicates that fine proceedings have commenced against entities that missed the registration duty.
 
-**Ireland (1 December).** Cabinet [approved](https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-jim-ocallaghan-to-publish-the-national-cyber-security-bill-2026/) publication of the National Cyber Security Bill 2026, its NIS2 transposition; the text is not yet published.
+**Ireland (1 December).** The Cabinet [approved](https://www.gov.ie/en/department-of-justice-home-affairs-and-migration/press-releases/minister-jim-ocallaghan-to-publish-the-national-cyber-security-bill-2026/) the publication of the National Cyber Security Bill 2026, implementing NIS2; however, the text has not yet been released.
 
-**Brussels.** The Cybersecurity Act revision and the NIS2 amendment were only "any other business" at the 1 December Telecom Council ([agenda](https://data.consilium.europa.eu/doc/document/ST-16109-2026-INIT/en/pdf)), and the presidency's results note says nothing on them. The Commission's draft NIS2 incident-reporting templates are open for feedback until 22 December. No infringement package this week. More on our [NIS2 page](/compliance/eu-nis2/).
+**Brussels.** Revisions to the Cybersecurity Act and amendments to NIS2 were merely "any other business" at the 1 December Telecom Council ([agenda](https://data.consilium.europa.eu/doc/document/ST-16109-2026-INIT/en/pdf)), with the presidency's results note omitting any mention of them. The Commission's draft NIS2 incident-reporting templates remain open for comment until 22 December. No infringement package this week. Additional information is on our [NIS2 page](/compliance/eu-nis2/).
 
 ## CISA and US regulators
 
@@ -101,10 +101,10 @@ This column excludes vendor announcements, so our own appear here. We released [
 
 ## What to watch next week
 
-- Ecma General Assembly, 8 to 9 December: ECMA-427 second edition.
-- Lords consideration of the UK bill on 7 December; France's resilience bill joint committee on 10 December.
-- Go releases pre-announced for 8 December, Node.js on or after 9 December, Samba on 10 December.
-- Google Trust Services winding down P-256 issuance, and whether other CAs and browsers follow Chrome.
-- A Hex client release with root-key verification, and ENISA's v1.5 documentation.
+- The Ecma General Assembly on 8 to 9 December, where the second edition of ECMA-427 is up for approval.
+- The Lords' consideration of the UK bill on 7 December, and the joint committee on France's resilience bill on 10 December.
+- Go releases pre-announced for 8 December, Node.js releases on or after 9 December, and Samba on 10 December.
+- Google Trust Services winding down issuance from its P-256 chains, and whether other CAs and browsers follow Chrome.
+- A Hex client release with root-key verification, and ENISA's updated v1.5 documentation.
 
-_This Week in SBOMs concentrates on regulation, standards, and the open-source community. It omits vendor product announcements and promotional content but covers vendors' own security incidents. Our own releases are flagged as house news. Spotted something we missed? Get in touch._
+_This Week in SBOMs focuses on regulatory updates, standards developments, and open-source community activity. Vendor product launches and promotional material are excluded, though vendor-specific security incidents are reported. Releases from our team are marked as house news. Have you noticed something we overlooked? Please contact us._
