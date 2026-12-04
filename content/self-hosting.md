@@ -40,7 +40,7 @@ They depend on:
 - **PostgreSQL 17 or 18**: all metadata, results and settings.
 - **Redis 8 or Valkey 8**: cache, job queue and WebSocket fan-out. Both work; we tested on Valkey 8.
 - **Object storage**: two buckets, one public-read for media such as logos, one private for SBOMs and documents. Any S3-compatible service works: AWS S3, MinIO, SeaweedFS, Cloudflare R2 and Tigris. On AWS and Google Cloud the pods can use their own cloud identity instead of storage keys: an IAM role on S3, and Cloud Storage natively on Google Cloud.
-- **An OpenID Connect provider**: sign-in. sbomify has no local password login for regular users. Keycloak is the reference provider and the only one with account sync and deletion. Okta, Auth0, Entra ID, Authentik, Zitadel and other OIDC providers work too. The provider is user-facing: browsers are redirected to it to sign in, so it needs a public HTTPS hostname, and the app also calls it to exchange tokens.
+- **An OpenID Connect provider**: sign-in. sbomify has no local password login for regular users. Keycloak is the reference provider and the only one with account sync and deletion, and with [MCP sign-in](#mcp-server). Okta, Auth0, Entra ID, Authentik, Zitadel and other OIDC providers work too. The provider is user-facing: browsers are redirected to it to sign in, so it needs a public HTTPS hostname, and the app also calls it to exchange tokens.
 - **An SMTP relay**: invitations, access requests and onboarding mail.
 - **Outbound HTTPS** from the workers to `api.osv.dev` for vulnerability scanning, to `www.cisa.gov` and `euvdservices.enisa.europa.eu` for the known-exploited and EU vulnerability feeds, and optionally to the GitHub API for attestation checks.
 
@@ -95,7 +95,7 @@ curl -fsSLO https://raw.githubusercontent.com/sbomify/sbomify/master/Caddyfile
 ```bash
 # Image: pin a release tag in production, never "latest"
 SBOMIFY_IMAGE=ghcr.io/sbomify/sbomify
-SBOMIFY_TAG=v26.11.0
+SBOMIFY_TAG=v26.12.0
 
 # Application
 APP_BASE_URL=https://sbomify.example.com
@@ -196,8 +196,8 @@ To evaluate with the bundled database and Redis instead, skip this step and leav
 Every release image carries a signed build provenance attestation from GitHub Actions. Verify it before you run it, with cosign 3 (cosign 2 needs `--new-bundle-format`):
 
 ```bash
-docker pull ghcr.io/sbomify/sbomify:v26.11.0
-DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' ghcr.io/sbomify/sbomify:v26.11.0)
+docker pull ghcr.io/sbomify/sbomify:v26.12.0
+DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' ghcr.io/sbomify/sbomify:v26.12.0)
 
 cosign verify-attestation \
   --type https://slsa.dev/provenance/v1 \
@@ -209,13 +209,15 @@ docker compose --env-file override.env up -d
 docker compose ps
 ```
 
-Or, with the GitHub CLI: `gh attestation verify oci://ghcr.io/sbomify/sbomify:v26.11.0 --owner sbomify`.
+Or, with the GitHub CLI: `gh attestation verify oci://ghcr.io/sbomify/sbomify:v26.12.0 --owner sbomify`.
 
 The migrations container runs first and exits. Web, workers, scheduler and Caddy start once it succeeds. Caddy requests a certificate for your domain on the first HTTPS request, so ports 80 and 443 must be reachable.
 
 The repository also ships `bin/deploy.sh`, but it is not a drop-in for the steps above. It reads the image and tag from the shell rather than `override.env`, defaults to `sbomifyhub/sbomify:latest`, always starts the bundled database and Redis, and runs `docker system prune -f`. Use the commands above.
 
 ### Upgrading
+
+Set the new tag in `override.env`, then pull and restart. For example, to move to v26.12.0:
 
 ```bash
 sed -i 's/^SBOMIFY_TAG=.*/SBOMIFY_TAG=v26.12.0/' override.env
@@ -225,16 +227,26 @@ docker compose --env-file override.env up -d
 
 Migrations run before the new web and worker containers start. Take a database snapshot first. To roll back, restore the snapshot and set the previous tag, since migrations are not reversed automatically.
 
+Before you move to v26.12.0, on Compose or Helm:
+
+- **Helm users set `image.tag: v26.12.0`.** The chart's `appVersion` still points at `v26.11.1`. The chart also now refuses to render without `auth.keycloak.serverUrl` or `auth.oidc.discoveryUrl`, with `objectStorage.useWorkloadIdentity` and the region `auto`, or with an `example.*` ACME email.
+- **Remove `VANTA_CLIENT_ID`, `VANTA_CLIENT_SECRET` and `VANTA_OAUTH_AUTHORIZE_URL`.** They are no longer read. Each workspace now connects its own Vanta app; see [Vanta](#vanta). Existing Vanta connections fail their next sync and ask an admin for credentials.
+- **Remove any `TEAMS_*` settings.** They are gone, along with the `Team` model alias and the `teams:` URL namespace. Only out-of-tree code is affected; API names such as `team_key` are unchanged.
+- **Upgrade TEA clients.** sbomify now serves TEA 1.0.0 only, at `/tea/v1.0.0/`. Requests to `/tea/v0.4.0/` get a 404, so clients on libtea 0.5.x stop working.
+- **Check API automations for new 403s.** Tokens are held to their scopes in more places. Grant the missing scope if an automation is refused.
+
+The new migrations are additive. The audit log's migration can be reversed with `python manage.py migrate audit zero`.
+
 ## Option 2: Kubernetes with Helm
 
-The chart in [`charts/sbomify`](https://github.com/sbomify/sbomify/tree/master/charts/sbomify) needs Kubernetes 1.30 or later. It deploys web, workers, the scheduler, Caddy and the migration job. It does not deploy PostgreSQL, Redis, object storage or an identity provider: bring your own, which fits the reference architecture above. For a provider other than Keycloak (a chart newer than v26.11.1), set `auth.oidc.discoveryUrl` instead of `auth.keycloak.serverUrl`, and put its client ID and secret in `auth.oidc.clientId` and `auth.oidc.clientSecret`. `auth.oidc.trustEmail` sets `OIDC_TRUST_EMAIL`.
+The chart in [`charts/sbomify`](https://github.com/sbomify/sbomify/tree/master/charts/sbomify) needs Kubernetes 1.30 or later. It deploys web, workers, the scheduler, Caddy and the migration job. It does not deploy PostgreSQL, Redis, object storage or an identity provider: bring your own, which fits the reference architecture above. The chart requires one of `auth.keycloak.serverUrl` or `auth.oidc.discoveryUrl`. For a provider other than Keycloak (v26.12.0 or later), set `auth.oidc.discoveryUrl` instead of `auth.keycloak.serverUrl`, and put its client ID and secret in `auth.oidc.clientId` and `auth.oidc.clientSecret`. `auth.oidc.trustEmail` sets `OIDC_TRUST_EMAIL`.
 
 ```bash
-git clone --depth 1 --branch v26.11.0 https://github.com/sbomify/sbomify.git
+git clone --depth 1 --branch v26.12.0 https://github.com/sbomify/sbomify.git
 
 helm install sbomify ./sbomify/charts/sbomify \
   --namespace sbomify --create-namespace \
-  --set image.tag=v26.11.0 \
+  --set image.tag=v26.12.0 \
   --set app.baseUrl=https://sbomify.example.com \
   --set database.host=sbomify.abc123.eu-west-1.rds.amazonaws.com \
   --set database.password=change-me \
@@ -256,9 +268,9 @@ helm install sbomify ./sbomify/charts/sbomify \
 helm test sbomify -n sbomify
 ```
 
-`caddy.acme.email` must be a real address. Let's Encrypt refuses `example.com` addresses, and Caddy would then serve no certificate at all, so the chart rejects them.
+`caddy.acme.email` must be a real address. Let's Encrypt refuses `example.com`, `example.net` and `example.org` addresses and reserved domains such as `.test` or `.local`. Caddy would then serve no certificate at all, so the chart rejects them.
 
-Without `image.tag`, the chart installs the release in its `appVersion`, which can lag the latest release. Then point DNS for your domain at the `sbomify-caddy` LoadBalancer service. For production, keep the values in a file under version control and put credentials in a Kubernetes Secret (`secrets.existingSecret`) rather than on the command line.
+Without `image.tag`, the chart installs the release in its `appVersion`, which can lag the latest release. In v26.12.0 the chart's `appVersion` is still `v26.11.1`, so always set `image.tag`. Then point DNS for your domain at the `sbomify-caddy` LoadBalancer service. For production, keep the values in a file under version control and put credentials in a Kubernetes Secret (`secrets.existingSecret`) rather than on the command line.
 
 What the chart sets by default:
 
@@ -325,7 +337,7 @@ With `useWorkloadIdentity` the chart sets no storage keys, so the pods use the r
 
 ### Google Cloud (GKE)
 
-The setup: GKE with Workload Identity, Cloud SQL for PostgreSQL and Memorystore for Redis on private IPs, and Cloud Storage for both buckets. sbomify reaches Cloud Storage with the pod's own Google identity, so no storage keys exist anywhere. Native Cloud Storage support needs a sbomify release newer than v26.11.1.
+The setup: GKE with Workload Identity, Cloud SQL for PostgreSQL and Memorystore for Redis on private IPs, and Cloud Storage for both buckets. sbomify reaches Cloud Storage with the pod's own Google identity, so no storage keys exist anywhere. Native Cloud Storage support needs sbomify v26.12.0 or later.
 
 1. Create the cluster with Workload Identity (`--workload-pool=PROJECT.svc.id.goog`), and give Cloud SQL and Memorystore private IPs on the cluster's VPC.
 2. Create the buckets and a Google service account for sbomify, and grant it access:
@@ -483,7 +495,7 @@ With `STORAGE_BACKEND=gcs` the bucket names and URLs still come from the `AWS_*_
 
 ### Another OIDC provider
 
-sbomify signs in through a generic OpenID Connect client, so you can point it at the identity provider you already run. The settings below need a sbomify release newer than v26.11.1; earlier releases sign in through Keycloak only. Create a confidential web application at the provider, then set:
+sbomify signs in through a generic OpenID Connect client, so you can point it at the identity provider you already run. The settings below need sbomify v26.12.0 or later; earlier releases sign in through Keycloak only. Create a confidential web application at the provider, then set:
 
 ```bash
 OIDC_CLIENT_ID=<client ID at the provider>
@@ -542,6 +554,7 @@ With billing off:
 - The billing settings tab, plan selection and upgrade prompts are gone.
 - Product and component limits are lifted, and every plugin is available.
 - No Stripe keys are needed.
+- The [audit log](#audit-log) is on for every workspace.
 
 New workspaces still start on the **Community** plan, and a few checks read the plan directly: the number of members (Community allows only the owner), Trust Center custom domains, product identifiers, the Dependency-Track integration (a custom Dependency-Track server needs Enterprise), and how often scheduled vulnerability scans run (weekly on Community, daily on paid plans; see [sizing](#what-drives-the-size)). Lift them by setting each workspace's plan to **Enterprise** in Django admin (`/admin/` → Workspaces).
 
@@ -556,7 +569,7 @@ Customers can also use their own domain for a [Trust Center](/features/trust-cen
 
 ### Slack
 
-sbomify can post the VEX approval queue, a daily vulnerability digest and new vulnerabilities to Slack channels. Each workspace connects its own Slack workspace from **Settings → Integrations** and picks a channel for each message. You register one Slack app for the whole installation, and every workspace installs that app. Slack needs a sbomify release newer than v26.11.1.
+sbomify can post the VEX approval queue, a daily vulnerability digest and new vulnerabilities to Slack channels. Each workspace connects its own Slack workspace from **Settings → Integrations** and picks a channel for each message. You register one Slack app for the whole installation, and every workspace installs that app. Slack needs sbomify v26.12.0 or later.
 
 **1. Create the Slack app.** At [api.slack.com/apps](https://api.slack.com/apps), choose **Create New App → From a manifest**, pick a Slack workspace to own the app, and paste the manifest below with your host name in it:
 
@@ -612,6 +625,33 @@ app:
 Outbound HTTPS to `slack.com` must be allowed from the web and worker containers. The digest is posted at 08:00 UTC by the scheduler.
 
 **4. Connect a workspace.** A workspace owner or admin opens **Settings → Integrations**, clicks **Connect Slack** and approves the app in Slack. They then pick a channel for each message and use **Send test** to check it. The bot posts to any public channel without being invited. A private channel shows up in the list only after someone invites the app to it (`/invite @sbomify`).
+
+### Vanta
+
+Vanta needs nothing set on the installation. A workspace owner or admin creates an application of type **Manage Vanta** with **Read** access in their own Vanta account, then enters its client ID and secret under **Settings → Integrations**. Outbound HTTPS to `api.vanta.com` must be allowed from the web and worker containers: the form checks the credentials and the workers sync. The operator reference, including Vanta Gov, is in [`docs/integrations.md`](https://github.com/sbomify/sbomify/blob/master/docs/integrations.md).
+
+### MCP server
+
+sbomify serves a Model Context Protocol endpoint at `/mcp`, so AI agents can work with a workspace. How people connect a client is in the [MCP guide](/guides/mcp/). For operators:
+
+- **Host names.** `/mcp` is served on the host name in `APP_BASE_URL` only, not on Trust Center or custom domains. Set `MCP_ALLOWED_HOSTS` to a comma-separated list for any other host name that should serve it. Without it, those requests get a `421`. In Compose, add it to the `x-extra-env` block; in Helm, to `app.extraEnv`.
+- **Tokens work out of the box.** A personal access token sent as a bearer token needs no setup.
+- **Signing in needs a one-time realm change.** A client that speaks MCP OAuth, such as Claude Code, can sign in instead of using a token. That works with Keycloak only, and needs `bin/keycloak-mcp-realm.sh` run once per realm, and again whenever `APP_BASE_URL` changes. Running it again is safe. It needs `kcadm`, so run it in the Keycloak container:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/sbomify/sbomify/v26.12.0/bin/keycloak-mcp-realm.sh | \
+  docker exec -i -e KEYCLOAK_REALM=sbomify -e APP_BASE_URL=https://sbomify.example.com \
+  -e KC_ADMIN_USERNAME=admin -e KC_ADMIN_PASSWORD='...' \
+  <keycloak container> sh -s
+```
+
+`APP_BASE_URL` must match the backend's value exactly. The script admits `localhost` and `127.0.0.1` as client redirect hosts; for a hosted client with an `https` callback, add its host with `MCP_TRUSTED_HOSTS` (for example `-e MCP_TRUSTED_HOSTS=localhost,127.0.0.1,client.example.com`). A signed-in session reads what the person's role allows and writes nothing; writes still need a token. Size limits, concurrency and troubleshooting are in [`docs/mcp.md`](https://github.com/sbomify/sbomify/blob/master/docs/mcp.md).
+
+### Audit log
+
+Every workspace on an install with billing off keeps an append-only audit log. Owners and admins read and export it under **Settings → Audit log**, and the owner sets how long it is kept. PostgreSQL triggers refuse updates, and refuse deletes inside the retention window, and a per-workspace hash chain shows any edit.
+
+The role that owns the audit tables can still turn those triggers off. For a tamper-proof log, run the app as a database role that does not own them. See [`docs/audit-log.md`](https://github.com/sbomify/sbomify/blob/master/docs/audit-log.md).
 
 ### Limits and integrations
 
@@ -720,7 +760,7 @@ On a single instance, measured throughput was more than 20 times the figures in 
 ## Best practices
 
 - **Separate the data tier.** PostgreSQL and Redis or Valkey on their own managed instances, never on the app VM in production.
-- **Pin and verify images.** Deploy a release tag such as `v26.11.0`, verify it with `cosign`, and upgrade deliberately. `latest` changes under you.
+- **Pin and verify images.** Deploy a release tag such as `v26.12.0`, verify it with `cosign`, and upgrade deliberately. `latest` changes under you.
 - **Back up PostgreSQL and the SBOM bucket together.** Turn on automated snapshots and point-in-time recovery for the database, and versioning on the SBOM bucket. A database restore without the matching objects, or the other way round, leaves broken references.
 - **Take a snapshot before every upgrade.** Migrations run automatically and are not reversed on rollback.
 - **Keep secrets out of the image and out of Git.** Use `override.env` with tight permissions, a Kubernetes Secret, or your cloud's secret manager.
@@ -734,19 +774,21 @@ On a single instance, measured throughput was more than 20 times the figures in 
 
 ## Troubleshooting
 
-| Symptom                                       | Check                                                                                                      |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| Caddy cannot get a certificate                | Ports 80 and 443 open, DNS points at the host, `BIND_IP=0.0.0.0`. Use the staging `ACME_CA` while testing. |
-| Sign-in loops or fails                        | Redirect URI and web origin in Keycloak match `APP_BASE_URL` exactly. `KEYCLOAK_SERVER_URL` ends in `/`.   |
-| Entra ID sign-in fails with an invalid issuer | `OIDC_DISCOVERY_URL` names your tenant ID, not `common` or `organizations`.                                |
-| `400 Bad Request` on every page               | The host name is not the one in `APP_BASE_URL`, or you are browsing by IP address.                         |
-| Invitations fail, or workers log email errors | `EMAIL_*` settings on every service. Send a test message as shown under [email](#email).                   |
-| Cannot invite a second member                 | The workspace is on the Community plan. Set it to Enterprise in Django admin.                              |
-| Uploads show no vulnerability results         | The OSV plugin is on for the workspace: **Plugins** in the sidebar.                                        |
-| Scans stay pending                            | Workers running (`docker compose logs sbomify-worker`), Redis reachable, outbound HTTPS to `api.osv.dev`.  |
-| Large uploads fail                            | Raise `DATA_UPLOAD_MAX_MEMORY_SIZE_MB`, and check any proxy body-size limit in front of Caddy.             |
-| Slack shows "Not available here"              | `SLACK_CLIENT_ID` and `SLACK_CLIENT_SECRET` set on web and workers, and a current `docker-compose.yml`.    |
-| Slack shows "Needs reconnecting"              | Token rotation is off on the Slack app, then reconnect. A removed app or a revoked token shows the same.   |
+| Symptom                                                          | Check                                                                                                      |
+| ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Caddy cannot get a certificate                                   | Ports 80 and 443 open, DNS points at the host, `BIND_IP=0.0.0.0`. Use the staging `ACME_CA` while testing. |
+| Sign-in loops or fails                                           | Redirect URI and web origin in Keycloak match `APP_BASE_URL` exactly. `KEYCLOAK_SERVER_URL` ends in `/`.   |
+| Entra ID sign-in fails with an invalid issuer                    | `OIDC_DISCOVERY_URL` names your tenant ID, not `common` or `organizations`.                                |
+| `400 Bad Request` on every page                                  | The host name is not the one in `APP_BASE_URL`, or you are browsing by IP address.                         |
+| Invitations fail, or workers log email errors                    | `EMAIL_*` settings on every service. Send a test message as shown under [email](#email).                   |
+| Cannot invite a second member                                    | The workspace is on the Community plan. Set it to Enterprise in Django admin.                              |
+| Uploads show no vulnerability results                            | The OSV plugin is on for the workspace: **Plugins** in the sidebar.                                        |
+| Scans stay pending                                               | Workers running (`docker compose logs sbomify-worker`), Redis reachable, outbound HTTPS to `api.osv.dev`.  |
+| Large uploads fail                                               | Raise `DATA_UPLOAD_MAX_MEMORY_SIZE_MB`, and check any proxy body-size limit in front of Caddy.             |
+| Slack shows "Not available here"                                 | `SLACK_CLIENT_ID` and `SLACK_CLIENT_SECRET` set on web and workers, and a current `docker-compose.yml`.    |
+| Slack shows "Needs reconnecting"                                 | Token rotation is off on the Slack app, then reconnect. A removed app or a revoked token shows the same.   |
+| `/mcp` answers `421 Misdirected Request`                         | The host name is the one in `APP_BASE_URL`, or listed in `MCP_ALLOWED_HOSTS`.                              |
+| MCP sign-in fails with "Policy 'Trusted Hosts' rejected request" | `bin/keycloak-mcp-realm.sh` has run on the realm, with the client's redirect host in `MCP_TRUSTED_HOSTS`.  |
 
 Still stuck? Ask in the [sbomify Slack](https://join.slack.com/t/sbomify/shared_invite/zt-3na54pa1f-MXrFWhotmZr0YxXc8sABTw) or [open an issue](https://github.com/sbomify/sbomify/issues).
 

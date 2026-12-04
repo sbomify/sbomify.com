@@ -28,6 +28,8 @@ To set up your Trust Center:
 
 Once enabled, the products and components you make public show up on your Trust Center. Public release pages also expose release-level [VEX](/faq/how-do-i-use-vex/) and [CBOM](/faq/what-is-a-cbom/) downloads next to the release SBOM. The **Sharing** section also lets you publish your vulnerability posture on public release pages (counting only public components, after applying VEX) and turn on the [Transparency Exchange API](/faq/how-do-i-enable-tea-in-sbomify/). You can see a live example at [trust.sbomify.com](https://trust.sbomify.com/).
 
+Compliance frameworks you track, such as SOC 2, appear in a compact frameworks section. Visitors open one framework at a time and see its completed controls inside it. Frameworks synced from Vanta show the same way, once you choose to show them. See [How do I track compliance controls?](/faq/how-do-i-track-compliance-controls/).
+
 To put your own logo and colors on it, see [How do I brand my Trust Center?](/faq/how-do-i-brand-my-trust-center/).
 
 ## Component visibility
