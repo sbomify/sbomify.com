@@ -1,0 +1,22 @@
+{{- /* Format a chart value as the chart script does (assets/js/research-charts.js
+       fmt): dict "f" format "v" value. Returns a string. */ -}}
+{{- $f := .f | default "int" -}}
+{{- $v := .v -}}
+{{- $s := "–" -}}
+{{- if ne $v nil -}}
+  {{- $v = float $v -}}
+  {{- if or (eq $f "pct") (eq $f "pct1") -}}
+    {{- $p := mul $v 100 -}}
+    {{- $dp := cond (eq $f "pct1") 1 (cond (or (ge (math.Abs $p) 10) (eq $p 0.0)) 0 1) -}}
+    {{- $s = printf "%s%%" (lang.FormatNumber $dp $p) -}}
+  {{- else if eq $f "x" -}}
+    {{- $s = printf "%s×" (lang.FormatNumber (cond (ge $v 10.0) 0 1) $v) -}}
+  {{- else if eq $f "dec1" -}}
+    {{- $s = lang.FormatNumber 1 $v -}}
+  {{- else if eq $f "dec2" -}}
+    {{- $s = lang.FormatNumber 2 $v -}}
+  {{- else -}}
+    {{- $s = lang.FormatNumber 0 $v -}}
+  {{- end -}}
+{{- end -}}
+{{- return $s -}}

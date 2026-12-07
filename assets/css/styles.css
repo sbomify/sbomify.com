@@ -61,6 +61,19 @@
   --color-info-ink: 47 73 184;       /* #2F49B8  derived */
   --color-success-ink: 19 122 81;    /* #137A51  derived: success text on white */
 
+  /* Chart series, in the validated categorical order of sbomify Insights'
+     charts (light surface). Series 1 is Info blue and series 2 Signal Orange,
+     the highlight; the rest only appear when a chart needs more series.
+     Used by the research charts (assets/js/research-charts.js). */
+  --color-chart-3: 0 184 148;        /* #00B894 */
+  --color-chart-4: 242 166 0;        /* #F2A600 */
+  --color-chart-5: 238 127 172;      /* #EE7FAC */
+  --color-chart-6: 0 138 23;         /* #008A17 */
+  --color-chart-7: 106 76 226;       /* #6A4CE2 */
+  --color-chart-8: 236 70 71;        /* #EC4647 */
+  --color-chart-context: 196 198 206; /* #C4C6CE  the "everything else" series */
+  --color-chart-heat-hi: 30 47 138;  /* #1E2F8A  top of the sequential heatmap ramp (from Info tint) */
+
   /* The sbomify app's dark theme (sbomify/sbomify tailwind.src.css), for
      product illustrations that should look like the real app. */
   --color-app-bg: 21 23 36;            /* #151724 */
@@ -10087,6 +10100,401 @@ a:hover > .ph-up {
   font-family: var(--font-mono);
   font-size: 0.9em;
   color: rgb(var(--color-white));
+}/* ---------- research (/research/) ----------
+   The research index and its pieces, in the .ins look: a story hero with the
+   headline numbers and byline, the analysis beside a sticky aside, charts
+   drawn by assets/js/research-charts.js from the research-chart shortcode. */
+.ins .research-hero h1 {
+  max-width: 26ch;
+}
+.ins .research-stats {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}/* The unit after a number (×, %) in the lighter navy of a two-tone
+   headline; orange stays for the page's one call to action. */
+.ins .research-stats dd em {
+  font-style: normal;
+  color: rgb(var(--color-navy-60));
+}
+@media (max-width: 960px) {
+  .ins .research-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ins .research-stats > div:nth-child(3) {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+@media (max-width: 560px) {
+  .ins .research-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ins .research-stats > div {
+    padding-left: 0;
+    border-left: 0;
+  }
+}/* The release body: the story body plus the chart tokens the script reads. */
+.ins .research-body {
+  --s1: rgb(var(--color-info-full));
+  --s2: rgb(var(--color-orange-500));
+  --s3: rgb(var(--color-chart-3));
+  --s4: rgb(var(--color-chart-4));
+  --s5: rgb(var(--color-chart-5));
+  --s6: rgb(var(--color-chart-6));
+  --s7: rgb(var(--color-chart-7));
+  --s8: rgb(var(--color-chart-8));
+  --context: rgb(var(--color-chart-context));
+  --grid: rgb(var(--color-navy-10));
+  --text: rgb(var(--color-navy-100));
+  --text-2: rgb(var(--color-navy-80));
+  --text-3: rgb(var(--color-navy-55));
+  --navy: rgb(var(--color-navy-100));
+  --navy-10: rgb(var(--color-navy-10));
+  --navy-20: rgb(var(--color-navy-20));
+  --navy-40: rgb(var(--color-navy-40));
+  --navy-60: rgb(var(--color-navy-60));
+  --white: rgb(var(--color-white));
+  --accent-strong: rgb(var(--color-accent-strong));
+  --heat-lo: rgb(var(--color-info-tint));
+  --heat-hi: rgb(var(--color-chart-heat-hi));
+  --div-mid: rgb(var(--color-mist-soft));
+  --div-pos: rgb(var(--color-orange-700));
+  --div-neg: rgb(var(--color-info-ink));
+  max-width: 46rem;
+}/* The story body sets em as an image caption; in a release it is emphasis. */
+.ins .research-body em {
+  display: inline;
+  margin: 0;
+  font-size: inherit;
+  text-align: inherit;
+  color: inherit;
+}
+.ins .research-body h3 {
+  margin: 2em 0 0.5em;
+  font-size: 1.2rem;
+  font-weight: var(--font-weight-bold);
+  color: rgb(var(--color-navy-100));
+}
+.ins .research-lede {
+  font-size: 1.2rem;
+  line-height: 1.65;
+  color: rgb(var(--color-navy-100));
+}/* Key findings: numbered rows on the pale panel. */
+.ins .research-body ol.research-key {
+  display: grid;
+  gap: 10px;
+  margin: 1.6em 0 2.4em;
+  padding: 0;
+  list-style: none;
+  counter-reset: key;
+}
+.ins .research-key li {
+  position: relative;
+  margin: 0;
+  padding: 14px 18px 14px 52px;
+  border-radius: 14px;
+  background: rgb(var(--color-panel));
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: rgb(var(--color-navy-100));
+}
+.ins .research-key li::before {
+  content: counter(key);
+  counter-increment: key;
+  position: absolute;
+  left: 16px;
+  top: 15px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgb(var(--color-navy-100));
+  font-size: 0.8rem;
+  font-weight: var(--font-weight-bold);
+  color: rgb(var(--color-white));
+}
+.ins .research-callout {
+  margin: 2em 0;
+  padding: 22px 24px;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px rgb(var(--color-navy-10));
+}
+.ins .research-callout > :last-child {
+  margin-bottom: 0;
+}
+.ins .research-callout-title {
+  margin-bottom: 0.5em;
+  font-weight: var(--font-weight-bold);
+  color: rgb(var(--color-navy-100));
+}/* Methodology and citation: closing sections, smaller type. */
+.ins .research-method {
+  margin-top: 2.4em;
+  padding-top: 1.6em;
+  border-top: 1px solid rgb(var(--color-navy-10));
+  font-size: 0.98rem;
+}
+.ins .research-method p {
+  margin: 0.9em 0 0;
+}/* Charts. */
+.ins .sb-fig {
+  margin: 2em 0 2.4em;
+}
+.ins .sb-fig figcaption {
+  margin-bottom: 14px;
+  line-height: 1.4;
+}
+.ins .sb-fig .sb-t {
+  display: block;
+  font-size: 1.08rem;
+  font-weight: var(--font-weight-bold);
+  color: rgb(var(--color-navy-100));
+}
+.ins .sb-fig .sb-st {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.92rem;
+  color: rgb(var(--color-navy-80));
+}
+.ins .sb-plot {
+  position: relative;
+  width: 100%;
+}
+.ins .sb-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  font-family: var(--font-sans);
+}
+.ins .sb-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0 0 10px;
+  font-size: 0.84rem;
+  line-height: 1.3;
+  color: rgb(var(--color-navy-80));
+}
+.ins .sb-legend i,
+.ins .sb-tip i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 3px;
+  vertical-align: -1px;
+}
+.ins .sb-tip {
+  position: absolute;
+  z-index: 5;
+  max-width: 280px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: rgb(var(--color-navy-100));
+  box-shadow: var(--shadow-raised);
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgb(var(--color-white));
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.ins .sb-tip b {
+  font-weight: var(--font-weight-bold);
+}
+.ins .sb-src {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-top: 10px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgb(var(--color-navy-55));
+}
+.ins .sb-data summary {
+  cursor: pointer;
+  font-weight: var(--font-weight-semibold);
+  color: rgb(var(--color-navy-100));
+}
+.ins .sb-tablewrap {
+  max-height: 360px;
+  margin-top: 10px;
+  overflow: auto;
+}
+.ins .sb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: rgb(var(--color-navy-80));
+}
+.ins .sb-table th,
+.ins .sb-table td {
+  padding: 5px 8px;
+  text-align: right;
+  border-bottom: 1px solid rgb(var(--color-navy-10));
+}
+.ins .sb-table th:first-child,
+.ins .sb-table td:first-child {
+  text-align: left;
+}
+.ins .sb-table th {
+  font-weight: var(--font-weight-bold);
+  color: rgb(var(--color-navy-100));
+}/* The aside: media contact, about, the data. */
+.ins .research-aside p {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: rgb(var(--color-navy-80));
+}
+.ins .research-aside p + p {
+  margin-top: 0.7em;
+}
+.ins .research-aside p a {
+  color: rgb(var(--color-navy-100));
+  text-decoration: underline;
+  text-decoration-color: rgb(var(--color-navy-20));
+  text-underline-offset: 3px;
+}/* The newsroom: one card per release with its lead number. */
+.ins .research-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 760px) {
+  .ins .research-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ins .research-cards a {
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  padding: 26px;
+  border-radius: 20px;
+  background: rgb(var(--color-white));
+  box-shadow: inset 0 0 0 1px rgb(var(--color-navy-10));
+  transition: box-shadow 0.15s;
+}
+.ins .research-cards a:hover {
+  box-shadow: inset 0 0 0 1px rgb(var(--color-navy-20)), var(--shadow-raised);
+}
+.ins .research-cards .research-card-stat {
+  font-size: 2.4rem;
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: -0.035em;
+  line-height: 1;
+  color: rgb(var(--color-navy-100));
+}
+.ins .research-cards .research-card-stat em {
+  font-style: normal;
+  color: rgb(var(--color-navy-60));
+}
+.ins .research-cards .research-card-statlabel {
+  font-size: 0.88rem;
+  color: rgb(var(--color-navy-60));
+}
+.ins .research-cards h2 {
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: rgb(var(--color-navy-100));
+  text-wrap: balance;
+}
+.ins .research-cards p {
+  font-size: 0.95rem;
+  line-height: 1.55;
+  color: rgb(var(--color-navy-80));
+}
+.ins .research-cards b {
+  margin-top: auto;
+  font-size: 0.92rem;
+  font-weight: var(--font-weight-semibold);
+  color: rgb(var(--color-navy-100));
+}
+.ins .research-cards time {
+  font-size: 0.8rem;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgb(var(--color-navy-60));
+}
+.ins .research-byline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 18px;
+  font-size: 0.95rem;
+  color: rgb(var(--color-navy-80));
+}
+.ins .research-byline strong {
+  font-weight: var(--font-weight-semibold);
+  color: rgb(var(--color-navy-100));
+}
+.ins .research-byline span {
+  color: rgb(var(--color-navy-40));
+}
+.ins .research-body h2.research-key-title {
+  margin: 1.8em 0 0;
+  font-size: 1.2rem;
+}
+.ins .research-method h2,
+.ins .research-cite h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+.ins .research-cite {
+  margin-top: 2.4em;
+  padding: 22px 24px;
+  border-radius: 16px;
+  background: rgb(var(--color-panel));
+  font-size: 0.98rem;
+}
+.ins .research-cite p {
+  margin: 0.6em 0 0;
+}
+.ins .research-cite-text {
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgb(var(--color-white));
+  box-shadow: inset 0 0 0 1px rgb(var(--color-navy-10));
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: rgb(var(--color-navy-100));
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+     -moz-user-select: all;
+          user-select: all;
+}
+.ins .research-facts {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.ins .research-facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.92rem;
+}
+.ins .research-facts dt {
+  color: rgb(var(--color-navy-55));
+}
+.ins .research-facts dd {
+  margin: 0;
+  text-align: right;
+  font-weight: var(--font-weight-semibold);
+  color: rgb(var(--color-navy-100));
+}
+.ins .research-facts a,
+.ins .research-aside p a {
+  color: rgb(var(--color-navy-100));
 }
 @media (min-width: 1024px) {
   .lg\:border-line.bg-canvas.rounded-xl {

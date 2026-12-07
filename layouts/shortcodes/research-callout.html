@@ -1,0 +1,6 @@
+{{- /* A boxed aside inside a research piece; the inner Markdown renders, and
+       title="..." is its heading. */ -}}
+<aside class="research-callout">
+  {{ with .Get "title" }}<p class="research-callout-title">{{ . }}</p>{{ end }}
+  {{ .Inner | strings.TrimSpace | .Page.RenderString (dict "display" "block") }}
+</aside>

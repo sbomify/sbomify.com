@@ -1,0 +1,14 @@
+# Shared text for the research section (/research/) and every research piece.
+series: The 2026 CVE surge
+series_tagline: Seven analyses, one dataset.
+series_intro: >-
+  How far CVE publication rose in 2026, which bugs and software it rose in, who found them, and how few were
+  exploited, from the public vulnerability record to 1 December 2026.
+author: sbomify insights
+about: >-
+  sbomify insights is the vulnerability intelligence behind sbomify, the software bill of materials (SBOM) and supply
+  chain platform. It combines public vulnerability, exploit and package data with sbomify's own classification model,
+  publishes a free page for every CVE at [insights.sbomify.com](https://insights.sbomify.com/) and tells sbomify users
+  which vulnerabilities affect the products they ship.
+contact: hello@sbomify.com
+data_url: https://insights.sbomify.com/

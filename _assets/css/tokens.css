@@ -62,6 +62,19 @@
   --color-info-ink: 47 73 184;       /* #2F49B8  derived */
   --color-success-ink: 19 122 81;    /* #137A51  derived: success text on white */
 
+  /* Chart series, in the validated categorical order of sbomify Insights'
+     charts (light surface). Series 1 is Info blue and series 2 Signal Orange,
+     the highlight; the rest only appear when a chart needs more series.
+     Used by the research charts (assets/js/research-charts.js). */
+  --color-chart-3: 0 184 148;        /* #00B894 */
+  --color-chart-4: 242 166 0;        /* #F2A600 */
+  --color-chart-5: 238 127 172;      /* #EE7FAC */
+  --color-chart-6: 0 138 23;         /* #008A17 */
+  --color-chart-7: 106 76 226;       /* #6A4CE2 */
+  --color-chart-8: 236 70 71;        /* #EC4647 */
+  --color-chart-context: 196 198 206; /* #C4C6CE  the "everything else" series */
+  --color-chart-heat-hi: 30 47 138;  /* #1E2F8A  top of the sequential heatmap ramp (from Info tint) */
+
   /* The sbomify app's dark theme (sbomify/sbomify tailwind.src.css), for
      product illustrations that should look like the real app. */
   --color-app-bg: 21 23 36;            /* #151724 */

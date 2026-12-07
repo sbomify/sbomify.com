@@ -1,0 +1,3 @@
+{{- /* The suggested citation for a research piece, as plain text. */ -}}
+{{- $r := hugo.Data.research -}}
+{{- printf "%s, “%s”, sbomify, %s. %s" $r.author .Title (.Date.Format "2 January 2006") .Permalink -}}

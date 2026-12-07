@@ -93,7 +93,7 @@
   {{/* Open Graph Meta Tags */}}
   <meta property="og:title" content="{{ $title | default site.Title }}{{ $pageSuffix }}">
   <meta property="og:description" content="{{ $desc }}">
-  <meta property="og:type" content="{{ if eq .Type "posts" }}article{{ else }}website{{ end }}">
+  <meta property="og:type" content="{{ if or (eq .Type "posts") (and (eq .Section "research") (eq .Kind "page")) }}article{{ else }}website{{ end }}">
   <meta property="og:url" content="{{ $canonical }}">
   {{- $ogImage := .Params.image | default site.Params.social.image -}}
   <meta property="og:image" content="{{ $ogImage | absURL }}">
@@ -306,6 +306,41 @@
         "item": "{{ .Permalink }}"
       }
     ]
+  }
+  </script>
+  {{ end }}
+
+  {{ if and (eq .Section "research") (eq .Kind "page") }}
+  {{/* Schema.org structured data: Report (research piece) */}}
+  {{- $r := hugo.Data.research -}}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Report",
+    "headline": {{ .Title | jsonify | safeJS }},
+    "description": {{ (.Params.description | default site.Params.description) | jsonify | safeJS }},
+    "author": {
+      "@type": "Organization",
+      "name": {{ $r.author | jsonify | safeJS }},
+      "url": {{ $r.data_url | jsonify | safeJS }},
+      "parentOrganization": { "@type": "Organization", "name": "sbomify", "url": "{{ site.BaseURL }}" }
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "sbomify",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "{{ site.BaseURL }}android-chrome-512x512.png"
+      }
+    },
+    "isPartOf": { "@type": "CreativeWorkSeries", "name": {{ $r.series | jsonify | safeJS }}, "url": "{{ site.BaseURL }}research/" },
+    "keywords": {{ delimit (.Params.keywords | default slice) ", " | jsonify | safeJS }},
+    "datePublished": "{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}",
+    "dateModified": "{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "{{ .Permalink }}"
+    }
   }
   </script>
   {{ end }}

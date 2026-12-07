@@ -25,6 +25,7 @@ ignoreFiles = ["_config\\.yml$", "_config_development\\.yml$", "Gemfile", "Gemfi
 [permalinks]
   [permalinks.page]
     posts = "/:year/:month/:day/:slug/"
+    research = "/research/:slug/"
   [permalinks.section]
     posts = "/blog/"
 

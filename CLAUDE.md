@@ -80,9 +80,9 @@ Brand rules the tokens encode:
 - `enableGitInfo = true` for git-based dates (`.Lastmod`, `.PublishDate`)
 - Hugo's built-in minification, sitemap, and RSS generation
 
-**Layouts** in `layouts/`: `_default/baseof.html` (base), `_default/single.html` (pages), `posts/single.html` (blog posts), `_default/about.html`, `_default/pricing.html`, `_default/integrations.html`, `authors/single.html`, `case-studies/single.html`.
+**Layouts** in `layouts/`: `_default/baseof.html` (base), `_default/single.html` (pages), `posts/single.html` (blog posts), `_default/about.html`, `_default/pricing.html`, `_default/integrations.html`, `authors/single.html`, `case-studies/single.html`, `research/list.html` and `research/single.html` (see "Research").
 
-**Shortcodes** in `layouts/shortcodes/` (Markdown variants: see "Markdown Copies for AI Agents"): `picture`, `video-embed`, `video-embed-native`, `d2`, `cta-ready`, `feature-card`, `artifact-card`, `check-list-item`, `impact-card`, `sbomified-badge`, `trust-center-pillars`, `trust-center-pillars-grid`, `trust-center-artifacts`, `compliance-block`.
+**Shortcodes** in `layouts/shortcodes/` (Markdown variants: see "Markdown Copies for AI Agents"): `picture`, `video-embed`, `video-embed-native`, `d2`, `cta-ready`, `feature-card`, `artifact-card`, `check-list-item`, `impact-card`, `sbomified-badge`, `trust-center-pillars`, `trust-center-pillars-grid`, `trust-center-artifacts`, `compliance-block`, `research-chart`, `research-callout`.
 
 **Data files** in `data/`: `authors.yml`, `advisors.yml`, `main.yml` (navigation/social links). Header megamenus are built from `main.yml` `nav` (an entry with an `id` opens a megamenu; its `feature` card is `layouts/partials/mega/feature-<name>.html`).
 
@@ -103,6 +103,17 @@ Brand rules the tokens encode:
 **Meta tags:** Set `description` and `keywords` in page frontmatter. They fall back to site-level values in `hugo.toml`.
 
 **Table of contents:** Pages with at least five h2/h3 headings and 1000 words get an "On this page" list automatically (sticky sidebar at `xl`, collapsible block below). Set `toc: false` in frontmatter to turn it off. Logic is in `layouts/partials/toc-enabled.html` and `layouts/partials/toc.html`.
+
+## Research (`/research/`)
+
+Original analysis by sbomify insights, written to be cited and linked to. The index (`content/research/_index.md`, layout `layouts/research/list.html`) shows each series with a card per piece, ordered by `weight` then date. A piece (`layouts/research/single.html`, permalink `/research/:slug/`) is in the `.ins` look: a story hero with the headline numbers and byline, the analysis beside a sticky aside (about this research, about sbomify insights, a link to insights.sbomify.com), the rest of the series, then the dawn call to action. It closes with the methodology and a suggested citation (`layouts/partials/research/citation.html`), and carries `Report` structured data (`layouts/partials/head.html`).
+
+- Front matter carries the structured parts: `title`, `description` (the summary), `date`, `data_to` (the data cut-off), `slug`, `weight`, `stats` (`value`, `label`; wrap a unit in `<em>` to set it in the lighter navy), `lede`, `key_findings`, `methodology` (`label`, `text`) and `keywords`. The body holds the sections.
+- Shared text (series name and intro, author, About sbomify insights, contact address, data link) is in `data/research.yml`.
+- Write it as research, not as a press release: no datelines, spokesperson quotes, embargo notes or "according to new analysis from…".
+- Charts: `{{</* research-chart */>}}` with the chart spec as JSON inside (`title`, `subtitle`, `source`, then the type's fields, documented at the top of `assets/js/research-charts.js`). The shortcode renders the caption, an empty plot reserved at the chart's height and the data as a table, so the page reads without JavaScript and in its Markdown copy; `assets/js/research-charts.js`, loaded on research pages only, draws the SVG. A spec's `color` names a chart token (`--s1`…`--s8`, `--context`, `--navy`…) set on `.research-body`, never a hex; the series colours are `--color-chart-*` in `tokens.css`.
+- `{{</* research-callout title="…" */>}}Markdown{{</* /research-callout */>}}` for a boxed aside.
+- The Markdown copies (`index.md`) add the stats, lede, findings, methodology, citation and About text from front matter (`layouts/partials/markdown/page.html`) and turn each chart into a table (`layouts/partials/markdown/shortcode.html`).
 
 ## CI/CD
 
