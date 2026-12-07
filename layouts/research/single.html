@@ -3,7 +3,8 @@
        sticky aside (about the research, how to cite it, the data), the rest
        of the series, then the dawn call to action. Front matter: title,
        description (the summary), date, data_to, stats [{value, label}], lede,
-       key_findings [], methodology [{label, text}]. Shared text:
+       key_findings [], methodology [{label, text}], insights_links [{label,
+       url}] (the "Explore the data" links into insights.sbomify.com). Shared text:
        data/research.yml. Charts come from the research-chart shortcode and
        are drawn by assets/js/research-charts.js, loaded on these pages only. */ -}}
 {{ define "main" }}
@@ -64,6 +65,13 @@
                 <div class="story-card">
                     <p class="kicker">About sbomify insights</p>
                     <p>{{ $r.about | markdownify }}</p>
+                </div>
+                <div class="story-card">
+                    <p class="kicker">Explore the data</p>
+                    <p>On sbomify insights, the free vulnerability database behind this research:</p>
+                    <ul class="research-explore">
+                        {{ range .Params.insights_links }}<li><a href="{{ .url }}">{{ .label }}{{ partial "ph.html" (dict "name" "arrow-up-right" "weight" "bold" "class" "ph-go") }}</a></li>{{ end }}
+                    </ul>
                 </div>
                 <div class="story-card story-cta">
                     <p class="story-cta-title">Look up any CVE</p>

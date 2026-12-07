@@ -42,6 +42,7 @@
 {{- with $body }}{{ $out = $out | append . }}{{ end -}}
 {{- if $research -}}
   {{- with $p.Params.methodology }}{{ $l := slice "## Methodology and sources" }}{{ range . }}{{ $l = $l | append (printf "**%s.** %s" .label .text) }}{{ end }}{{ $out = $out | append (delimit $l "\n\n") }}{{ end -}}
+  {{- with $p.Params.insights_links }}{{ $l := slice "## Explore the data on sbomify insights" "" }}{{ range . }}{{ $l = $l | append (printf "- [%s](%s)" .label .url) }}{{ end }}{{ $out = $out | append (delimit $l "\n") }}{{ end -}}
   {{- $out = $out | append (printf "## How to cite\n\n%s" (partial "research/citation.html" $p)) -}}
   {{- with hugo.Data.research }}{{ $out = $out | append (printf "## About sbomify insights\n\n%s\n\nQuestions about this research: %s" .about .contact) }}{{ end -}}
 {{- end -}}

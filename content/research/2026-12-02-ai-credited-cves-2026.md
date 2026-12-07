@@ -24,7 +24,7 @@ key_findings:
   - "AI credits rose nearly 25-fold in ten months, and the CVE numbering authorities (CNAs) publishing them grew from 18 to 47."
   - "The rise is broad: without the two largest publishers, the monthly count still grew more than elevenfold."
   - "AI-credited CVEs are 3.6% of this year's extra CVEs, a floor, because most CVEs credit no one."
-  - "At Bouncy Castle, curl, JFrog and LibreOffice, most of this year's CVEs credit an AI finder."
+  - "At Bouncy Castle, [curl](https://insights.sbomify.com/products/haxx/curl/), JFrog and LibreOffice, most of this year's CVEs credit an AI finder."
   - "AI finders favour memory-safety bugs in libraries and databases, and barely touch network, IoT or industrial devices."
 methodology:
   - label: "Data"
@@ -37,11 +37,32 @@ methodology:
     text: "Vulnerability types, component types and fix types come from sbomify's own classification model. They are machine-generated analysis, not fact. CVEs from October and November 2026 not yet labelled on the live site were labelled for this analysis with the same model. All 2,440 AI-credited CVEs and 104,637 of 104,643 other 2026 CVEs carry a label, and shares are over labelled CVEs. \"Same CNAs\" comparisons weight other CVEs to match the AI-credited CVEs' mix of CNAs. We checked the memory-safety finding against CNA-supplied CWE ids (memory-safety CWEs: 119, 120, 121, 122, 125, 787, 416, 415, 476, 190, 191, 401, 789, 824, 908). \"Credited\" means the CVE record carries any credit. An old id year means the year in the CVE id is earlier than the year of publication."
   - label: "Limits"
     text: "Credits under-count AI use. Most CVEs credit no one and the Linux CNA credits no one at all, so the share of the surge is a floor and cannot be scaled up. The kernel description count is a minimum, because wording varies. The project figures describe projects picked for their AI credits. The differences in vulnerability type hold only once the mix of CNAs is controlled for. Eight AI-credited CVEs are in CISA's Known Exploited Vulnerabilities catalogue; that is too few to say anything about exploitation. No individual researcher is named; organisations and tools are named as they appear in credits."
+insights_links:
+  - label: "curl CVEs"
+    url: https://insights.sbomify.com/products/haxx/curl/
+  - label: "FFmpeg CVEs"
+    url: https://insights.sbomify.com/products/ffmpeg/ffmpeg/
+  - label: "Linux kernel CVEs"
+    url: https://insights.sbomify.com/products/linux/linux-kernel/
+  - label: "Cross-site scripting CVEs"
+    url: https://insights.sbomify.com/types/xss/
+  - label: "Use-after-free CVEs"
+    url: https://insights.sbomify.com/types/use-after-free/
+  - label: "Server-side request forgery CVEs"
+    url: https://insights.sbomify.com/types/ssrf/
+  - label: "Command injection CVEs"
+    url: https://insights.sbomify.com/types/command-injection/
+  - label: "Every CVE published in 2026"
+    url: https://insights.sbomify.com/years/2026/
+  - label: "CVEs by bug type"
+    url: https://insights.sbomify.com/types/
+  - label: "Vulnerabilities by package registry"
+    url: https://insights.sbomify.com/ecosystems/
 ---
 
 ## From 29 a month to 710
 
-The rise came in steps. Wordfence's AI tool, Prism, began to appear in WordPress plugin credits in volume in July. Credits to the AI agent Manus followed from August. In November, credits naming Anthropic or Claude reached 164 CVEs, and credits to the AI security firm AISLE reached 205. November includes one AISLE batch of 118 FFmpeg CVEs, but without each month's largest batch it would still have 592.
+The rise came in steps. Wordfence's AI tool, Prism, began to appear in WordPress plugin credits in volume in July. Credits to the AI agent Manus followed from August. In November, credits naming Anthropic or Claude reached 164 CVEs, and credits to the AI security firm AISLE reached 205. November includes one AISLE batch of 118 [FFmpeg](https://insights.sbomify.com/products/ffmpeg/ffmpeg/) CVEs, but without each month's largest batch it would still have 592.
 
 {{< research-chart >}}
 {"title": "AI-credited CVEs rose from 29 in January to 710 in November", "subtitle": "CVEs published each month whose credits name an AI tool, model or AI-first research team as the finder, 2026 against the same month of 2025. November includes one batch of 118 FFmpeg CVEs (9 November).", "type": "line", "x": ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06", "2026-07", "2026-08", "2026-09", "2026-10", "2026-11"], "area": true, "series": [{"name": "2026", "values": [29, 35, 63, 53, 72, 106, 222, 303, 281, 566, 710], "highlight": true}, {"name": "Same month 2025", "values": [0, 0, 1, 0, 1, 1, 43, 39, 20, 20, 10], "context": true}], "annotations": [{"x": "2026-07", "label": "Wordfence Prism scales up"}], "format": "int", "source": "Source: CVE List credits (CVE Terms of Use), sbomify insights live snapshot 2 Dec 2026; AI credits matched by sbomify's audited pattern. December 2026 (one day) excluded."}
@@ -63,7 +84,7 @@ That is a floor, not an estimate. More than half of this year's CVEs credit no o
 {"title": "About 4 in every 100 of 2026's extra CVEs credit an AI finder", "subtitle": "January to November 2026 brought 64,426 more CVEs than a year earlier; 2,305 more of them credit an AI finder. Each square is 1% of the extra CVEs.", "type": "waffle", "total": 100, "format": "dec1", "parts": [{"label": "AI-credited (3.6%)", "value": 3.6}], "restLabel": "No AI credit (most CVEs credit no one)", "source": "Source: CVE List credits (CVE Terms of Use), sbomify insights live snapshot 2 Dec 2026; AI credits matched by sbomify's audited pattern. A floor, not an estimate: credits under-count AI use."}
 {{< /research-chart >}}
 
-The Linux kernel shows what the credits miss. Its CNA published 10,042 CVEs this year and credited no one. Yet 57 kernel records say in the description that XBOW, AI-assisted review or an AI model found the bug. AI also works on fixes: 159 CVEs this year credit an AI as developer or reviewer of the fix, 143 of them from CIRCL, which credits a Claude model with fixes to MISP.
+The [Linux kernel](https://insights.sbomify.com/products/linux/linux-kernel/) shows what the credits miss. Its CNA published 10,042 CVEs this year and credited no one. Yet 57 kernel records say in the description that XBOW, AI-assisted review or an AI model found the bug. AI also works on fixes: 159 CVEs this year credit an AI as developer or reviewer of the fix, 143 of them from CIRCL, which credits a Claude model with fixes to MISP.
 
 ## The main finder at core projects
 
@@ -85,13 +106,13 @@ Devices are the gap. Network, IoT and industrial CNAs credit a finder on more th
 
 ## Memory-safety bugs over authorisation flaws
 
-Wordfence Prism's heavy output of cross-site scripting reports skews a raw comparison, so sbomify compared AI-credited CVEs with other CVEs from the same CNAs. AI finds are 2.6 times as likely to be null-pointer dereferences and 1.9 times as likely to be use-after-free bugs. They are about 30% less likely to be missing-authorisation, server-side request forgery or command-injection flaws. The CNAs' own weakness codes (CWE ids), which involve no model, agree: 23% of AI-credited CVEs with a CWE carry a memory-safety one, against 18% of others.
+Wordfence Prism's heavy output of [cross-site scripting](https://insights.sbomify.com/types/xss/) reports skews a raw comparison, so sbomify compared AI-credited CVEs with other CVEs from the same CNAs. AI finds are 2.6 times as likely to be null-pointer dereferences and 1.9 times as likely to be [use-after-free](https://insights.sbomify.com/types/use-after-free/) bugs. They are about 30% less likely to be missing-authorisation, [server-side request forgery](https://insights.sbomify.com/types/ssrf/) or [command-injection](https://insights.sbomify.com/types/command-injection/) flaws. The CNAs' own weakness codes (CWE ids), which involve no model, agree: 23% of AI-credited CVEs with a CWE carry a memory-safety one, against 18% of others.
 
 {{< research-chart >}}
 {"title": "AI finds lean towards memory-safety bugs and away from authorisation, SSRF and command-injection flaws", "subtitle": "How often each bug type appears among AI-credited CVEs compared with other CVEs from the same CNAs (1× = same rate), January to November 2026. The five highest and five lowest, among types with 20+ AI-credited CVEs.", "type": "hbar", "format": "x", "valueLabel": "AI-credited vs same-CNA rate", "ghostLabel": "Same rate (1×)", "rows": [{"label": "Null pointer dereference", "value": 2.56, "ghost": 1, "highlight": true, "note": "(n=59)", "tip": "AI-credited share 2.4%; same-CNA share 0.9%"}, {"label": "Use after free", "value": 1.89, "ghost": 1, "highlight": true, "note": "(n=128)", "tip": "AI-credited share 5.3%; same-CNA share 2.8%"}, {"label": "Weak cryptography", "value": 1.5, "ghost": 1, "highlight": false, "note": "(n=49)", "tip": "AI-credited share 2.0%; same-CNA share 1.4%"}, {"label": "Memory corruption", "value": 1.5, "ghost": 1, "highlight": true, "note": "(n=307)", "tip": "AI-credited share 12.7%; same-CNA share 8.4%"}, {"label": "SQL injection", "value": 1.49, "ghost": 1, "highlight": false, "note": "(n=139)", "tip": "AI-credited share 5.7%; same-CNA share 3.9%"}, {"label": "Code injection", "value": 0.72, "ghost": 1, "highlight": false, "note": "(n=52)", "tip": "AI-credited share 2.1%; same-CNA share 3.0%"}, {"label": "Missing authorisation", "value": 0.71, "ghost": 1, "highlight": false, "note": "(n=263)", "tip": "AI-credited share 10.8%; same-CNA share 15.2%"}, {"label": "Server-side request forgery", "value": 0.7, "ghost": 1, "highlight": false, "note": "(n=46)", "tip": "AI-credited share 1.9%; same-CNA share 2.7%"}, {"label": "Unsafe deserialisation", "value": 0.69, "ghost": 1, "highlight": false, "note": "(n=22)", "tip": "AI-credited share 0.9%; same-CNA share 1.3%"}, {"label": "Command injection", "value": 0.67, "ghost": 1, "highlight": false, "note": "(n=39)", "tip": "AI-credited share 1.6%; same-CNA share 2.4%"}], "source": "Source: CVE List credits (CVE Terms of Use), sbomify insights live snapshot 2 Dec 2026; AI credits matched by sbomify's audited pattern; classifier: sbomify insights model (machine-generated)"}
 {{< /research-chart >}}
 
-Each finder has its own fingerprint. Nearly a third of OpenAI's CVEs are use-after-free bugs, and almost half of all its CVEs are at Mozilla. About half of AISLE's are memory corruption or denial of service. Prism finds web flaws in WordPress plugins. AI-credited CVEs are also new bugs, not old ones under new ids: under 1% reuse an old id year, against 7.5% of others. They are less often critical, and most are fixed by an upgrade.
+Each finder has its own fingerprint. Nearly a third of OpenAI's CVEs are use-after-free bugs, and almost half of all its CVEs are at Mozilla. About half of AISLE's are [memory corruption](https://insights.sbomify.com/types/memory-corruption/) or [denial of service](https://insights.sbomify.com/types/denial-of-service/). Prism finds web flaws in WordPress plugins. AI-credited CVEs are also new bugs, not old ones under new ids: under 1% reuse an old id year, against 7.5% of others. They are less often critical, and most are fixed by an upgrade.
 
 {{< research-chart >}}
 {"title": "Each AI finder has its own fingerprint: OpenAI on use-after-free, AISLE on memory and crash bugs, Wordfence Prism on web flaws", "subtitle": "Bug-type mix of each AI family's CVEs, January to November 2026, as a share of the family's CVEs. Read down each column; eight most common types.", "type": "heatmap", "format": "pct", "valueLabel": "Share of the family's CVEs", "x": ["Anthropic / Claude", "Wordfence Prism", "Other AI firms", "OpenAI", "Manus", "AISLE"], "y": ["Memory corruption", "Use after free", "Null pointer dereference", "Denial of service", "Cross-site scripting", "SQL injection", "Missing authorisation", "Security feature bypass"], "values": [[0.18, 0, 0.073, 0.195, 0.007, 0.289], [0.075, 0, 0.021, 0.308, 0, 0.028], [0.014, 0, 0.005, 0.014, 0.007, 0.096], [0.121, 0, 0.06, 0.014, 0.161, 0.2], [0.026, 0.418, 0.189, 0.009, 0.071, 0.012], [0.016, 0.18, 0.044, 0, 0.05, 0.004], [0.059, 0.196, 0.117, 0.109, 0.168, 0.024], [0.115, 0, 0.034, 0.068, 0.054, 0.04]], "source": "Source: CVE List credits (CVE Terms of Use), sbomify insights live snapshot 2 Dec 2026; AI credits matched by sbomify's audited pattern; classifier: sbomify insights model (machine-generated)"}

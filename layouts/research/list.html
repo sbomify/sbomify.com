@@ -39,6 +39,13 @@
             </div>
             <aside class="story-aside research-aside">
                 <div class="story-card">
+                    <p class="kicker">Explore the data</p>
+                    <p>On sbomify insights, the free vulnerability database behind this research:</p>
+                    <ul class="research-explore">
+                        {{ range $r.explore }}<li><a href="{{ .url }}">{{ .label }}{{ partial "ph.html" (dict "name" "arrow-up-right" "weight" "bold" "class" "ph-go") }}</a></li>{{ end }}
+                    </ul>
+                </div>
+                <div class="story-card">
                     <p class="kicker">Questions about the data</p>
                     <p><a href="mailto:{{ $r.contact }}">{{ $r.contact }}</a></p>
                 </div>

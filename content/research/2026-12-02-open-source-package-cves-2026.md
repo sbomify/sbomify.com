@@ -22,7 +22,7 @@ stats:
     label: "Exploitable only if your code calls it"
 lede: "CVEs in open-source packages grew 4.8-fold this year, almost twice as fast as CVEs overall. From January to November, CVEs naming a package in the eight main registries rose from 3,093 to 14,814. All CVEs grew 2.5-fold over the same months, so packages’ share of the total nearly doubled, to 14%."
 key_findings:
-  - "npm went from fifth-largest registry for CVEs to largest, with almost nine times as many."
+  - "[npm](https://insights.sbomify.com/ecosystems/npm/) went from fifth-largest registry for CVEs to largest, with almost nine times as many."
   - "3,420 packages got their first-ever CVE, more than two and a half times as many as a year earlier."
   - "Since September, GitHub has given a machine-readable fix for almost every package CVE; VulnCheck for one in three."
   - "Two in three library CVEs can only be exploited if your code calls the affected function."
@@ -37,6 +37,27 @@ methodology:
     text: "A package CVE names at least one affected package in npm, PyPI, Maven, Go, crates.io, Packagist (including Drupal’s mirror), RubyGems or NuGet. One CVE can count in several registries, so per-registry counts do not add up to the total. A first-ever CVE is the first CVE to name a package, by its name as held today, so a renamed package can look new. A structured fix means the snapshot holds a fixed version on 2 December 2026; it says nothing about when the fix arrived. AI software uses the definition in sbomify’s companion release on AI software: the model’s product category, the package name or the description identifies an LLM application, AI agent, MCP server, model server, AI workflow builder or similar. OpenClaw counts AI-software CVEs naming OpenClaw, Clawdbot or Moltbot. WordPress plugin CVEs are those assigned by Wordfence, Patchstack or WPScan, or labelled as a CMS plugin that names WordPress."
   - label: "Malicious packages"
     text: "The tea.xyz flood is records describing tea protocol reward farming. Bulk batches are days on which OpenSSF published 2,000 or more records. Dates are OpenSSF publication dates, not upload dates. Payload themes are keyword counts over record descriptions. The median description grew from 74 to 617 characters, so only shifts among descriptions of 300 characters or more are reported."
+insights_links:
+  - label: "npm package vulnerabilities"
+    url: https://insights.sbomify.com/ecosystems/npm/
+  - label: "Packagist package vulnerabilities"
+    url: https://insights.sbomify.com/ecosystems/packagist/
+  - label: "PyPI package vulnerabilities"
+    url: https://insights.sbomify.com/ecosystems/pypi/
+  - label: "Maven package vulnerabilities"
+    url: https://insights.sbomify.com/ecosystems/maven/
+  - label: "Go module vulnerabilities"
+    url: https://insights.sbomify.com/ecosystems/go/
+  - label: "crates.io package vulnerabilities"
+    url: https://insights.sbomify.com/ecosystems/crates.io/
+  - label: "NuGet package vulnerabilities"
+    url: https://insights.sbomify.com/ecosystems/nuget/
+  - label: "RubyGems package vulnerabilities"
+    url: https://insights.sbomify.com/ecosystems/rubygems/
+  - label: "Every CVE published in 2026"
+    url: https://insights.sbomify.com/years/2026/
+  - label: "CVEs by bug type"
+    url: https://insights.sbomify.com/types/
 ---
 
 ## npm went from fifth to first
@@ -75,7 +96,7 @@ That publisher mix, plus the lag before fix data reaches new records, explains m
 
 ## Installed does not mean exposed
 
-sbomify’s classification model labels whether a flaw can only be exploited when the application calls a specific function or API. That is true of one in four package CVEs this year, two in three library CVEs, and 3% of CVEs outside the registries. Go and Packagist are lowest because most of their CVEs are in applications shipped as modules, not libraries.
+sbomify’s classification model labels whether a flaw can only be exploited when the application calls a specific function or API. That is true of one in four package CVEs this year, two in three library CVEs, and 3% of CVEs outside the registries. Go and [Packagist](https://insights.sbomify.com/ecosystems/packagist/) are lowest because most of their CVEs are in applications shipped as modules, not libraries.
 
 {{< research-chart >}}
 {"title": "One in four package CVEs, and two in three library CVEs, need your code to call the affected function", "subtitle": "Share of CVEs published January to November 2026 that the model labels as needing a specific function or API call. Non-package CVEs name no registry package", "type": "hbar", "format": "pct", "valueLabel": "Requires a specific call", "rows": [{"label": "Package libraries", "value": 0.6749, "note": "(n=5,573)", "highlight": true}, {"label": "All packages", "value": 0.2576, "note": "(n=14,812)", "highlight": true}, {"label": "RubyGems", "value": 0.6024, "note": "(n=249)"}, {"label": "Maven", "value": 0.4223, "note": "(n=1,589)"}, {"label": "NuGet", "value": 0.405, "note": "(n=437)"}, {"label": "npm", "value": 0.3109, "note": "(n=4,104)"}, {"label": "PyPI", "value": 0.306, "note": "(n=3,131)"}, {"label": "crates.io", "value": 0.2751, "note": "(n=618)"}, {"label": "Packagist", "value": 0.1042, "note": "(n=2,063)"}, {"label": "Go", "value": 0.0841, "note": "(n=2,748)"}, {"label": "Non-package CVEs", "value": 0.0334, "note": "(n=92,265)"}], "source": "Source: CVE List (CVE Terms of Use); OSV and GitHub Advisory Database (CC BY 4.0) for package ecosystems; sbomify insights live snapshot, 2 Dec 2026; classifier: sbomify insights model (machine-generated)."}

@@ -25,7 +25,7 @@ key_findings:
   - "**Sixfold growth.** Even without the biggest product, the OpenClaw agent platform, AI-software CVEs grew more than fivefold."
   - "**Bugs that act for the attacker.** 43% let an attacker make the software fetch a web address, read a file or run code, against 13% elsewhere."
   - "**MCP servers: from 58 to 720.** CVEs in MCP servers, which connect AI agents to tools, rose more than twelvefold in a year."
-  - "**Two in five Python package CVEs.** AI software accounts for 41% of this year’s CVEs in PyPI packages."
+  - "**Two in five Python package CVEs.** AI software accounts for 41% of this year’s CVEs in [PyPI](https://insights.sbomify.com/ecosystems/pypi/) packages."
   - "**Not more exploited.** AI-software CVEs are no more often known to be exploited than others, and only slightly more often critical."
 methodology:
   - label: "Data"
@@ -40,6 +40,27 @@ methodology:
     text: "The five types are server-side request forgery, path traversal, command injection, code injection and unsafe deserialisation. Same-CNA comparisons use only CVEs from one CVE numbering authority on both sides. An open-source package CVE is one that maps to a package in OSV or the GitHub Advisory Database. Prompt injection means the description says “prompt injection”; this is a floor, as many such bugs are described only by their effect. “Reached without logging in” means the model labels the CVE as needing no authentication and reachable over the network. A CVE comes from a new vendor when the first vendor or product it names has no CVE published before 2026."
   - label: "Caveats"
     text: "A few batches move the numbers: OpenClaw (676 CVEs in 2026, most assigned by VulnCheck) and huntr’s 272 CVEs on 20 March 2025. Without the huntr batch, growth would be 8.4-fold. Same-CNA comparisons roughly halve the bug-type multipliers; both are given. Vendor and product names are not normalised across CNAs, which over-counts new vendors in both groups. Counts are of published CVEs: they depend on how many bugs people look for and report, not only on how many exist."
+insights_links:
+  - label: "PyPI package vulnerabilities"
+    url: https://insights.sbomify.com/ecosystems/pypi/
+  - label: "Server-side request forgery CVEs"
+    url: https://insights.sbomify.com/types/ssrf/
+  - label: "Command injection CVEs"
+    url: https://insights.sbomify.com/types/command-injection/
+  - label: "Code injection CVEs"
+    url: https://insights.sbomify.com/types/code-injection/
+  - label: "Memory corruption CVEs"
+    url: https://insights.sbomify.com/types/memory-corruption/
+  - label: "Path traversal CVEs"
+    url: https://insights.sbomify.com/types/path-traversal/
+  - label: "Deserialization CVEs"
+    url: https://insights.sbomify.com/types/deserialization/
+  - label: "Every CVE published in 2026"
+    url: https://insights.sbomify.com/years/2026/
+  - label: "CVEs by bug type"
+    url: https://insights.sbomify.com/types/
+  - label: "Vulnerabilities by package registry"
+    url: https://insights.sbomify.com/ecosystems/
 ---
 
 ## Six times as many, from a small base
@@ -62,9 +83,9 @@ Much of it is new code. 56% of this year’s AI-software CVEs with a named vendo
 
 AI applications fetch web pages, call tools, read files and run code as part of their normal work. Their vulnerabilities follow suit.
 
-Server-side request forgery (SSRF), where an attacker makes the server send requests for them, is the clearest case. It is 10.4% of AI-software CVEs, against 1.9% of others. The CWE weakness ids in the records, which involve no model, show the same gap.
+[Server-side request forgery](https://insights.sbomify.com/types/ssrf/) (SSRF), where an attacker makes the server send requests for them, is the clearest case. It is 10.4% of AI-software CVEs, against 1.9% of others. The CWE weakness ids in the records, which involve no model, show the same gap.
 
-Code injection, unsafe deserialisation, path traversal and command injection are each two and a half to nearly four times as common. The classic bugs are rare: memory corruption is 1.5% of AI-software CVEs, against 12.5% elsewhere.
+[Code injection](https://insights.sbomify.com/types/code-injection/), [unsafe deserialisation](https://insights.sbomify.com/types/deserialization/), [path traversal](https://insights.sbomify.com/types/path-traversal/) and [command injection](https://insights.sbomify.com/types/command-injection/) are each two and a half to nearly four times as common. The classic bugs are rare: [memory corruption](https://insights.sbomify.com/types/memory-corruption/) is 1.5% of AI-software CVEs, against 12.5% elsewhere.
 
 {{< research-chart >}}
 {"title": "Like for like, the gap shrinks but holds: the five types are 1.8 to 3.5 times as common in AI software", "subtitle": "Share of CVEs that are SSRF, path traversal, command or code injection, or unsafe deserialisation, Jan–Nov 2026. CNA rows compare AI software with other CVEs from the same CVE numbering authority. Packages only: CVEs in open-source packages", "type": "dumbbell", "format": "pct1", "aLabel": "All other CVEs", "bLabel": "AI software", "rows": [{"label": "All CVEs", "a": 0.1292, "b": 0.4348}, {"label": "GitHub CNA only", "a": 0.2236, "b": 0.3972}, {"label": "VulnCheck CNA only", "a": 0.161, "b": 0.3457}, {"label": "VulDB CNA only", "a": 0.1992, "b": 0.5337}, {"label": "Packages only", "a": 0.1856, "b": 0.3824}, {"label": "Without OpenClaw", "a": 0.1292, "b": 0.4569}], "source": "Source: CVE List (CVE Terms of Use), NVD (public domain), OSV / GitHub Advisory Database (CC BY 4.0); sbomify insights live snapshot, 2 Dec 2026. AI-software set and bug types: sbomify classifier and model (machine-generated)"}
@@ -92,7 +113,7 @@ More than half are path traversal, command injection or SSRF. Outside AI softwar
 
 OpenClaw, an AI agent platform, had 676 CVEs this year, most of them assigned by VulnCheck. Langflow, PraisonAI, Open WebUI, Flowise and vLLM follow, each with more than 100.
 
-Fourteen AI-software CVEs have ever been added to CISA’s Known Exploited Vulnerabilities (KEV) catalogue: six in Langflow, five in LiteLLM and one each in marimo, Ray and MLflow.
+Fourteen AI-software CVEs have ever been added to CISA’s Known Exploited Vulnerabilities ([KEV](https://insights.sbomify.com/exploited/)) catalogue: six in Langflow, five in LiteLLM and one each in marimo, Ray and MLflow.
 
 Otherwise AI software looks like everything else. This year 0.19% of its CVEs are in KEV, against 0.23% of others. Critical ratings are only slightly more common, 13% against 11%, and the share reachable over the network without logging in is much the same.
 
@@ -102,7 +123,7 @@ Otherwise AI software looks like everything else. This year 0.19% of its CVEs ar
 {"title": "AI software has 41% of Python package CVEs; generative AI alone doubled its share since 2024, to 32%", "subtitle": "Share of CVEs affecting a PyPI or npm package that are in AI software. 2024: full year; 2025 and 2026: January to November", "type": "column", "format": "pct", "x": ["2024", "Jan–Nov 2025", "Jan–Nov 2026"], "series": [{"name": "PyPI: all AI software", "values": [0.3648, 0.4431, 0.4079]}, {"name": "PyPI: generative AI only", "values": [0.1595, 0.2554, 0.3239]}, {"name": "npm: all AI software", "values": [0.0611, 0.1319, 0.2919]}, {"name": "npm: AI excl. OpenClaw", "values": [0.0611, 0.1319, 0.1591]}], "source": "Source: CVE List (CVE Terms of Use), NVD (public domain), OSV / GitHub Advisory Database (CC BY 4.0); sbomify insights live snapshot, 2 Dec 2026. AI-software set and bug types: sbomify classifier and model (machine-generated). 648 of npm's 2026 AI-software CVEs are OpenClaw"}
 {{< /research-chart >}}
 
-AI software now accounts for 41% of CVEs in Python (PyPI) packages, and generative AI alone has doubled its share since 2024. In npm the AI share rose from 6% to 29%, but most of that is OpenClaw. Without it, the share is 16%.
+AI software now accounts for 41% of CVEs in Python (PyPI) packages, and generative AI alone has doubled its share since 2024. In [npm](https://insights.sbomify.com/ecosystems/npm/) the AI share rose from 6% to 29%, but most of that is OpenClaw. Without it, the share is 16%.
 
 ## What software teams should do
 
@@ -111,4 +132,4 @@ AI software now accounts for 41% of CVEs in Python (PyPI) packages, and generati
 - **Treat MCP servers as dependencies.** Pin versions and track their advisories like any library.
 - **Patch the known-exploited first.** Langflow and LiteLLM have CVEs in KEV. Update exposed instances.
 
-sbomify insights publishes a free page for every CVE at insights.sbomify.com, with its bug type, whether a fix exists and whether it is known to be exploited. Inside sbomify, it matches vulnerabilities to the products each team ships.
+sbomify insights publishes a free page for every CVE at [insights.sbomify.com](https://insights.sbomify.com/), with its bug type, whether a fix exists and whether it is known to be exploited. Inside sbomify, it matches vulnerabilities to the products each team ships.

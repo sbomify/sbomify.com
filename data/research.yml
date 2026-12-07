@@ -12,3 +12,17 @@ about: >-
   which vulnerabilities affect the products they ship.
 contact: hello@sbomify.com
 data_url: https://insights.sbomify.com/
+# "Explore the data" on the research index: hubs on insights.sbomify.com. Each piece lists its own (insights_links).
+explore:
+  - label: Every CVE published in 2026
+    url: https://insights.sbomify.com/years/2026/
+  - label: Known exploited vulnerabilities
+    url: https://insights.sbomify.com/exploited/
+  - label: CVEs by bug type
+    url: https://insights.sbomify.com/types/
+  - label: Vulnerabilities by package registry
+    url: https://insights.sbomify.com/ecosystems/
+  - label: CVEs by product
+    url: https://insights.sbomify.com/products/
+  - label: The latest CVEs
+    url: https://insights.sbomify.com/latest/
