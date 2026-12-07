@@ -167,6 +167,9 @@ nav:
           - name: Case studies
             link: /case-studies/
             icon: identification-card
+          - name: Research
+            link: /research/
+            icon: chart-line-up
           - name: Slack community
             link: slack
             icon: chat-circle-dots

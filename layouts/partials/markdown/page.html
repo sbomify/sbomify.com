@@ -13,6 +13,12 @@
 {{- with $p.Description }}{{ $out = $out | append (printf "> %s" .) }}{{ end -}}
 
 {{- $meta := slice -}}
+{{- if eq $p.Section "research" | and (eq $p.Kind "page") -}}
+  {{- $meta = $meta | append (printf "- **Published:** %s" ($p.Date.Format "2006-01-02")) -}}
+  {{- with $p.Params.data_to }}{{ $meta = $meta | append (printf "- **Data to:** %s" .) }}{{ end -}}
+  {{- $meta = $meta | append (printf "- **Series:** %s" hugo.Data.research.series) -}}
+  {{- $meta = $meta | append "- **Author:** sbomify insights" -}}
+{{- end -}}
 {{- if eq $p.Section "posts" | and (eq $p.Kind "page") -}}
   {{- with $p.Params.author }}{{ with .display_name }}{{ $meta = $meta | append (printf "- **Author:** %s" .) }}{{ end }}{{ end -}}
   {{- $meta = $meta | append (printf "- **Published:** %s" ($p.Date.Format "2006-01-02")) -}}
@@ -26,7 +32,20 @@
 {{- with $meta }}{{ $out = $out | append (delimit . "\n") }}{{ end -}}
 
 {{- with $p.Params.tldr }}{{ $out = $out | append (printf "**TL;DR:** %s" .) }}{{ end -}}
+{{- $research := and (eq $p.Section "research") (eq $p.Kind "page") -}}
+{{- if $research -}}
+  {{- /* A research piece keeps its numbers, lede and findings in front matter. */ -}}
+  {{- with $p.Params.stats }}{{ $l := slice }}{{ range . }}{{ $l = $l | append (printf "- **%s** %s" (.value | plainify) .label) }}{{ end }}{{ $out = $out | append (delimit $l "\n") }}{{ end -}}
+  {{- with $p.Params.lede }}{{ $out = $out | append . }}{{ end -}}
+  {{- with $p.Params.key_findings }}{{ $l := slice "## Key findings" "" }}{{ range $i, $k := . }}{{ $l = $l | append (printf "%d. %s" (add $i 1) $k) }}{{ end }}{{ $out = $out | append (delimit $l "\n") }}{{ end -}}
+{{- end -}}
 {{- with $body }}{{ $out = $out | append . }}{{ end -}}
+{{- if $research -}}
+  {{- with $p.Params.methodology }}{{ $l := slice "## Methodology and sources" }}{{ range . }}{{ $l = $l | append (printf "**%s.** %s" .label .text) }}{{ end }}{{ $out = $out | append (delimit $l "\n\n") }}{{ end -}}
+  {{- with $p.Params.insights_links }}{{ $l := slice "## Explore the data on sbomify insights" "" }}{{ range . }}{{ $l = $l | append (printf "- [%s](%s)" .label .url) }}{{ end }}{{ $out = $out | append (delimit $l "\n") }}{{ end -}}
+  {{- $out = $out | append (printf "## How to cite\n\n%s" (partial "research/citation.html" $p)) -}}
+  {{- with hugo.Data.research }}{{ $out = $out | append (printf "## About sbomify insights\n\n%s\n\nQuestions about this research: %s" .about .contact) }}{{ end -}}
+{{- end -}}
 
 {{- /* List pages: everything they list, newest first for the blog. */ -}}
 {{- if and $p.IsNode (not $p.IsHome) -}}

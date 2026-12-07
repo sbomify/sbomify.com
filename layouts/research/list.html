@@ -1,0 +1,59 @@
+{{- /* The research index: a centred hero, then each series with one card per
+       piece (by weight, then newest first), about sbomify insights, then the
+       dawn call to action. Shared text: data/research.yml. */ -}}
+{{ define "main" }}
+{{- $r := hugo.Data.research -}}
+<div class="ins">
+
+    <section class="home-hero centered" data-nebula="light-center" style="background-image: url('{{ with resources.Get "images/nebula/nebula-light-center.webp" }}{{ (. | fingerprint).RelPermalink }}{{ end }}')">
+        <div class="wrap">
+            <p class="hero-stat"><span><strong>Research</strong></span></p>
+            <h1>{{ .Params.headline | default .Title }}</h1>
+            {{ with .Description }}<p class="lede">{{ . }}</p>{{ end }}
+        </div>
+    </section>
+
+    {{ with .Content }}<div class="wrap">{{ partial "content.html" $ }}</div>{{ end }}
+
+    <section class="section" id="series">
+        <div class="wrap">
+            <div class="sec-head">
+                <div>
+                    <span class="kicker">Series · {{ (index .Pages 0).Date.Format "January 2006" }}</span>
+                    <h2 class="sec-title">{{ $r.series }}. <span class="soft">{{ $r.series_tagline }}</span></h2>
+                </div>
+                <p class="sec-lede">{{ $r.series_intro }}</p>
+            </div>
+            <ul class="research-cards">
+                {{ range .Pages }}{{ partial "research/card.html" . }}{{ end }}
+            </ul>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="wrap story-grid">
+            <div class="story-body research-body">
+                <h2>About sbomify insights</h2>
+                <p>{{ $r.about | markdownify }}</p>
+                <p>Every piece shows its sources and method, and every chart comes with its data. You are welcome to quote this research and use its charts, each of which can be downloaded as a branded image; every page has a suggested citation.</p>
+            </div>
+            <aside class="story-aside research-aside">
+                <div class="story-card">
+                    <p class="kicker">Explore the data</p>
+                    <p>On sbomify insights, the free vulnerability database behind this research:</p>
+                    <ul class="research-explore">
+                        {{ range $r.explore }}<li><a href="{{ .url }}">{{ .label }}{{ partial "ph.html" (dict "name" "arrow-up-right" "weight" "bold" "class" "ph-go") }}</a></li>{{ end }}
+                    </ul>
+                </div>
+                <div class="story-card">
+                    <p class="kicker">Questions about the data</p>
+                    <p><a href="mailto:{{ $r.contact }}">{{ $r.contact }}</a></p>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    {{ partial "dawn-cta.html" (dict "kicker" "Know what you ship" "title" "Turn the CVE flood into a short list" "text" "Match every new vulnerability to the components in your releases, with fixes and exploit status, from one platform." "location" "research_index") }}
+
+</div>
+{{ end }}

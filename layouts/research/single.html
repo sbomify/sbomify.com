@@ -1,0 +1,108 @@
+{{- /* One research piece, in the .ins look: a story hero with the headline
+       numbers (front matter "stats") and the byline, the analysis beside a
+       sticky aside (about the research, how to cite it, the data), the rest
+       of the series, then the dawn call to action. Front matter: title,
+       description (the summary), date, data_to, stats [{value, label}], lede,
+       key_findings [], methodology [{label, text}], insights_links [{label,
+       url}] (the "Explore the data" links into insights.sbomify.com). Shared text:
+       data/research.yml. Charts come from the research-chart shortcode and
+       are drawn by assets/js/research-charts.js, loaded on these pages only. */ -}}
+{{ define "main" }}
+{{- $r := hugo.Data.research -}}
+{{- $cite := partial "research/citation.html" . -}}
+<div class="ins">
+
+    <section class="story-hero research-hero" data-nebula="light-center" style="background-image: url('{{ with resources.Get "images/nebula/nebula-light-center.webp" }}{{ (. | fingerprint).RelPermalink }}{{ end }}')">
+        <div class="wrap">
+            <p class="hero-stat"><a href="/research/">Research</a><span class="muted" aria-hidden="true">/</span><span>{{ $r.series }}</span></p>
+            <h1>{{ .Title }}</h1>
+            {{ with .Description }}<p class="lede">{{ . }}</p>{{ end }}
+            <p class="research-byline">By <strong>{{ $r.author }}</strong><span aria-hidden="true">·</span>Published <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>{{ with .Params.data_to }}<span aria-hidden="true">·</span>Data to {{ . }}{{ end }}</p>
+            {{ with .Params.stats }}
+            <dl class="stats research-stats">
+                {{ range . }}<div><dt>{{ .label | markdownify }}</dt><dd>{{ .value | markdownify }}</dd></div>{{ end }}
+            </dl>
+            {{ end }}
+        </div>
+    </section>
+
+    <section class="section story">
+        <div class="wrap story-grid">
+            <article class="story-body research-body">
+                {{ with .Params.lede }}<p class="research-lede">{{ . | markdownify }}</p>{{ end }}
+                {{ with .Params.key_findings }}
+                <h2 class="research-key-title">Key findings</h2>
+                <ol class="research-key">
+                    {{ range . }}<li>{{ . | markdownify }}</li>{{ end }}
+                </ol>
+                {{ end }}
+                {{ partial "content.html" . }}
+                {{ with .Params.methodology }}
+                <section class="research-method" id="methodology">
+                    <h2>Methodology and sources</h2>
+                    {{ range . }}<p>{{ with .label }}<strong>{{ . }}.</strong> {{ end }}{{ .text | markdownify }}</p>{{ end }}
+                </section>
+                {{ end }}
+                <section class="research-cite" id="cite">
+                    <h2>How to cite</h2>
+                    <p>You are welcome to quote this research and to use its charts: every chart has a branded image under it to download. Please credit sbomify insights and link to this page:</p>
+                    <p class="research-cite-text">{{ $cite }}</p>
+                </section>
+            </article>
+
+            <aside class="story-aside research-aside">
+                <div class="story-card">
+                    <p class="kicker">About this research</p>
+                    <dl class="research-facts">
+                        <div><dt>Series</dt><dd><a href="/research/">{{ $r.series }}</a></dd></div>
+                        <div><dt>Published</dt><dd>{{ .Date.Format "2 January 2006" }}</dd></div>
+                        {{ with .Params.data_to }}<div><dt>Data to</dt><dd>{{ . }}</dd></div>{{ end }}
+                        <div><dt>Author</dt><dd>{{ $r.author }}</dd></div>
+                    </dl>
+                    <p><a href="#methodology">Methodology and sources</a> · <a href="#cite">How to cite</a></p>
+                    <p>Questions about the data: <a href="mailto:{{ $r.contact }}">{{ $r.contact }}</a></p>
+                </div>
+                <div class="story-card">
+                    <p class="kicker">About sbomify insights</p>
+                    <p>{{ $r.about | markdownify }}</p>
+                </div>
+                <div class="story-card">
+                    <p class="kicker">Explore the data</p>
+                    <p>On sbomify insights, the free vulnerability database behind this research:</p>
+                    <ul class="research-explore">
+                        {{ range .Params.insights_links }}<li><a href="{{ .url }}">{{ .label }}{{ partial "ph.html" (dict "name" "arrow-up-right" "weight" "bold" "class" "ph-go") }}</a></li>{{ end }}
+                    </ul>
+                </div>
+                <div class="story-card story-cta">
+                    <p class="story-cta-title">Look up any CVE</p>
+                    <p>Every vulnerability in plain English, with fixed versions and exploit status.</p>
+                    <a href="{{ $r.data_url }}" class="btn-navy btn-md" data-cta-location="research_aside" data-cta-label="Open sbomify insights">Open sbomify insights</a>
+                </div>
+            </aside>
+        </div>
+    </section>
+
+    {{ $others := where (where site.RegularPages "Section" "research") "Permalink" "!=" .Permalink }}
+    {{ with $others }}
+    <section class="section story-more">
+        <div class="wrap">
+            <div class="sec-head">
+                <div>
+                    <span class="kicker">{{ $r.series }}</span>
+                    <h2 class="sec-title">The rest of the series. <span class="soft">Same data, different questions.</span></h2>
+                </div>
+            </div>
+            <ul class="research-cards">
+                {{ range .ByWeight }}{{ partial "research/card.html" . }}{{ end }}
+            </ul>
+            <p class="sec-close"><a href="/research/">All research{{ partial "ph.html" (dict "name" "arrow-right" "weight" "bold" "class" "ph-go") }}</a></p>
+        </div>
+    </section>
+    {{ end }}
+
+    {{ partial "dawn-cta.html" (dict "kicker" "Know what you ship" "title" "Turn the CVE flood into a short list" "text" "Match every new vulnerability to the components in your releases, with fixes and exploit status, from one platform." "location" "research_end") }}
+
+</div>
+{{ $js := resources.Get "js/research-charts.js" | minify | fingerprint }}
+<script src="{{ $js.RelPermalink }}" defer></script>
+{{ end }}

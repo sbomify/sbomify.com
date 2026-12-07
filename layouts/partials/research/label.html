@@ -1,0 +1,7 @@
+{{- /* An x label: "2026-03" becomes "Mar 26", as on the chart axis. */ -}}
+{{- $s := string . -}}
+{{- with findRESubmatch `^(\d{4})-(\d{2})` $s 1 -}}
+  {{- $m := index (slice "Jan" "Feb" "Mar" "Apr" "May" "Jun" "Jul" "Aug" "Sep" "Oct" "Nov" "Dec") (sub (int (strings.TrimLeft "0" (index (index . 0) 2))) 1) -}}
+  {{- $s = printf "%s %s" $m (substr (index (index . 0) 1) 2 2) -}}
+{{- end -}}
+{{- return $s -}}

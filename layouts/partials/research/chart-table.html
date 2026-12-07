@@ -1,0 +1,42 @@
+{{- /* The data behind a chart spec as a table: dict "head" (slice) "rows"
+       (slice of dict "c": the row's cells). Used for the HTML table under the chart
+       and for the Markdown copies. Mirrors the chart types in
+       assets/js/research-charts.js. */ -}}
+{{- $s := . -}}
+{{- $f := $s.format | default "int" -}}
+{{- if $s.normalize }}{{ $f = "int" }}{{ end -}}
+{{- $head := slice -}}
+{{- $rows := slice -}}
+{{- if or (eq $s.type "line") (eq $s.type "column") -}}
+  {{- $head = slice "" -}}
+  {{- range $s.series }}{{ $head = $head | append .name }}{{ end -}}
+  {{- range $i, $x := $s.x -}}
+    {{- $r := slice (partial "research/label.html" $x) -}}
+    {{- range $s.series }}{{ $r = $r | append (partial "research/fmt.html" (dict "f" $f "v" (index .values $i))) }}{{ end -}}
+    {{- $rows = $rows | append (dict "c" $r) -}}
+  {{- end -}}
+{{- else if eq $s.type "hbar" -}}
+  {{- $head = slice "" ($s.valueLabel | default "Value") -}}
+  {{- with $s.ghostLabel }}{{ $head = $head | append . }}{{ end -}}
+  {{- range $s.rows -}}
+    {{- $r := slice .label (partial "research/fmt.html" (dict "f" $f "v" .value)) -}}
+    {{- if $s.ghostLabel }}{{ $r = $r | append (partial "research/fmt.html" (dict "f" $f "v" .ghost)) }}{{ end -}}
+    {{- $rows = $rows | append (dict "c" $r) -}}
+  {{- end -}}
+{{- else if eq $s.type "dumbbell" -}}
+  {{- $f = $s.format | default "pct" -}}
+  {{- $head = slice "" $s.aLabel $s.bLabel -}}
+  {{- range $s.rows }}{{ $rows = $rows | append (dict "c" (slice .label (partial "research/fmt.html" (dict "f" $f "v" .a)) (partial "research/fmt.html" (dict "f" $f "v" .b)))) }}{{ end -}}
+{{- else if eq $s.type "heatmap" -}}
+  {{- $f = $s.format | default "pct" -}}
+  {{- $head = slice "" | append $s.x -}}
+  {{- range $i, $y := $s.y -}}
+    {{- $r := slice $y -}}
+    {{- range (index $s.values $i) }}{{ $r = $r | append (partial "research/fmt.html" (dict "f" $f "v" .)) }}{{ end -}}
+    {{- $rows = $rows | append (dict "c" $r) -}}
+  {{- end -}}
+{{- else if eq $s.type "waffle" -}}
+  {{- $head = slice "" (printf "Out of %v" ($s.total | default 100)) -}}
+  {{- range $s.parts }}{{ $rows = $rows | append (dict "c" (slice .label (partial "research/fmt.html" (dict "f" $f "v" .value)))) }}{{ end -}}
+{{- end -}}
+{{- return dict "head" $head "rows" $rows -}}

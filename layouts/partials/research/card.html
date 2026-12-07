@@ -1,0 +1,10 @@
+{{- /* A research piece as a card: its lead number, headline, summary. */ -}}
+<li>
+    <a href="{{ .RelPermalink }}">
+        <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2 January 2006" }}</time>
+        {{ with index (.Params.stats | default slice) 0 }}<span class="research-card-stat">{{ .value | markdownify }}</span><span class="research-card-statlabel">{{ .label | markdownify }}</span>{{ end }}
+        <h2>{{ .Title }}</h2>
+        <p>{{ .Description }}</p>
+        <b>Read the research{{ partial "ph.html" (dict "name" "arrow-right" "weight" "bold" "class" "ph-go") }}</b>
+    </a>
+</li>

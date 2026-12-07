@@ -1,0 +1,40 @@
+{{- /* A research chart. Inner content: the chart spec as JSON, with "title"
+       and "subtitle" for the caption and "source" for the credit line (types
+       and fields: assets/js/research-charts.js). Renders the caption, the spec
+       for the script, a plot reserved at the chart's height holding the
+       chart's branded PNG (shown until the script draws the chart, and to
+       readers and crawlers without JavaScript), the source, a "Download this
+       graph" button for that PNG and the data as a table. The PNG is rendered
+       at build time: see layouts/partials/research/chart-image.html. */ -}}
+{{- $s := .Inner | strings.TrimSpace | transform.Unmarshal -}}
+{{- $t := partial "research/chart-table.html" $s -}}
+{{- $ci := partial "research/chart-image.html" (dict "inner" .Inner "page" .Page) -}}
+{{- $h := 300 -}}
+{{- if eq $s.type "line" }}{{ $h = add ($s.height | default 320) (cond (gt (len $s.series) 1) 30 0) }}
+{{- else if eq $s.type "column" }}{{ $h = add ($s.height | default 300) (cond (gt (len $s.series) 1) 30 0) }}
+{{- else if eq $s.type "hbar" }}{{ $h = add 10 (mul 30 (len $s.rows)) }}
+{{- else if eq $s.type "dumbbell" }}{{ $h = add 64 (mul 30 (len $s.rows)) }}
+{{- else if eq $s.type "heatmap" }}{{ $h = add 60 (mul 30 (len $s.y)) }}
+{{- else if eq $s.type "waffle" }}{{ $h = 360 }}{{ end -}}
+<figure class="sb-fig">
+  <figcaption><span class="sb-t">{{ $s.title | markdownify }}</span>{{ with $s.subtitle }}<span class="sb-st">{{ . | markdownify }}</span>{{ end }}</figcaption>
+  <script type="application/json">{{ .Inner | strings.TrimSpace | safeJS }}</script>
+  <div class="sb-plot" style="min-height:{{ $h }}px">
+    {{- with $ci }}<img class="sb-static" src="{{ .img.RelPermalink }}" alt="{{ .alt }}" width="{{ div .img.Width 2 }}" height="{{ div .img.Height 2 }}" loading="lazy" decoding="async">{{ end -}}
+  </div>
+  <p class="sb-src">{{ $s.source }}</p>
+  <div class="sb-actions">
+    {{- with $ci }}
+    <a class="sb-download" href="{{ .img.RelPermalink }}" download="{{ .file }}" data-cta-location="research_chart" data-cta-label="Download this graph">{{ partial "ph.html" (dict "name" "download-simple" "weight" "bold") }}Download this graph</a>
+    {{- end }}
+    <details class="sb-data">
+      <summary>Show the data</summary>
+      <div class="sb-tablewrap">
+        <table class="sb-table">
+          <thead><tr>{{ range $t.head }}<th scope="col">{{ . }}</th>{{ end }}</tr></thead>
+          <tbody>{{ range $t.rows }}<tr>{{ range $i, $c := .c }}{{ if eq $i 0 }}<th scope="row">{{ $c }}</th>{{ else }}<td>{{ $c }}</td>{{ end }}{{ end }}</tr>{{ end }}</tbody>
+        </table>
+      </div>
+    </details>
+  </div>
+</figure>
