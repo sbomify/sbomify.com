@@ -1,0 +1,30 @@
+{{- /* The branded PNG of a research chart. scripts/build-research-charts.ts
+       (bun run build:charts, run before Hugo in CI and by the dev server)
+       renders every chart into assets/research-charts/<key>.png, where key
+       is the first 12 hex digits of the SHA-256 of the chart's JSON. This
+       publishes it next to the page, named from the chart's title.
+       Context: (dict "inner" <the chart's JSON> "page" <its page>).
+       Returns (dict "img" <resource> "file" <download name> "alt" "title"
+       "subtitle"), or an empty dict when the image is missing, which fails a
+       production build. */ -}}
+{{- $inner := .inner | strings.TrimSpace -}}
+{{- $key := substr (crypto.SHA256 $inner) 0 12 -}}
+{{- $spec := $inner | transform.Unmarshal -}}
+{{- $title := $spec.title | plainify -}}
+{{- $out := dict -}}
+{{- with resources.Get (printf "research-charts/%s.png" $key) -}}
+  {{- /* A readable file name: the title's words up to about 60 characters, without trailing small words. */ -}}
+  {{- $name := "" -}}
+  {{- range split (urlize $title | replaceRE `[^a-z0-9]+` "-" | replaceRE `^-+|-+$` "") "-" }}{{ if lt (len $name) 52 }}{{ $name = cond (eq $name "") . (printf "%s-%s" $name .) }}{{ end }}{{ end -}}
+  {{- $name = replaceRE `(-(the|in|of|a|an|and|or|to|for|by|on|than|with|from|at|as|is|its|any|but|now|are|be|to-be))+$` "" $name -}}
+  {{- $img := . | resources.Copy (printf "%scharts/%s.png" (strings.TrimPrefix "/" $.page.RelPermalink) $name) -}}
+  {{- $subtitle := plainify ($spec.subtitle | default "") -}}
+  {{- $alt := printf "Chart: %s" $title -}}
+  {{- with $subtitle }}{{ $alt = printf "%s. %s" $alt . }}{{ end -}}
+  {{- $out = dict "img" $img "file" (printf "sbomify-%s.png" $name) "alt" $alt "title" $title "subtitle" $subtitle -}}
+{{- else -}}
+  {{- if hugo.IsProduction -}}
+    {{- errorf "research-chart %q in %s has no image (assets/research-charts/%s.png): run `bun run build:charts` before Hugo" $title $.page.File.Path $key -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

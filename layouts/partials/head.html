@@ -335,6 +335,26 @@
     },
     "isPartOf": { "@type": "CreativeWorkSeries", "name": {{ $r.series | jsonify | safeJS }}, "url": "{{ site.BaseURL }}research/" },
     "keywords": {{ delimit (.Params.keywords | default slice) ", " | jsonify | safeJS }},
+    {{- with partial "research/chart-images.html" . }}
+    "image": [
+      {{- range $i, $c := . }}{{ if $i }},{{ end }}
+      {
+        "@type": "ImageObject",
+        "contentUrl": "{{ $c.img.Permalink }}",
+        "url": "{{ $c.img.Permalink }}",
+        "name": {{ $c.title | jsonify | safeJS }},
+        "caption": {{ $c.alt | jsonify | safeJS }},
+        "encodingFormat": "image/png",
+        "width": {{ $c.img.Width }},
+        "height": {{ $c.img.Height }},
+        "creator": { "@type": "Organization", "name": {{ $r.author | jsonify | safeJS }} },
+        "creditText": {{ $r.author | jsonify | safeJS }},
+        "copyrightNotice": "© {{ $.Date.Year }} sbomify",
+        "acquireLicensePage": "{{ $.Permalink }}#cite"
+      }
+      {{- end }}
+    ],
+    {{- end }}
     "datePublished": "{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}",
     "dateModified": "{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}",
     "mainEntityOfPage": {

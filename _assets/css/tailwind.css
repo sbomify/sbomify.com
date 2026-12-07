@@ -9914,15 +9914,69 @@ a:hover > .ph-up {
 }
 
 .ins .sb-src {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 4px 16px;
-  margin-top: 10px;
+  margin: 10px 0 0;
   font-size: 0.8rem;
   line-height: 1.45;
   color: rgb(var(--color-navy-55));
+}
+
+/* The chart's branded PNG: shown until the script draws the chart, and to
+   readers and crawlers without JavaScript. */
+.ins .sb-static {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px rgb(var(--color-navy-10));
+}
+
+.ins .sb-fig.is-drawn .sb-static {
+  display: none;
+}
+
+/* Under the chart: "Download this graph", then "Show the data". */
+.ins .sb-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+  margin-top: 12px;
+  font-size: 0.82rem;
+}
+
+.ins .sb-actions .sb-data[open] {
+  flex-basis: 100%;
+}
+
+.ins .sb-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  background: rgb(var(--color-white));
+  box-shadow: inset 0 0 0 1px rgb(var(--color-navy-20));
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  color: rgb(var(--color-navy-100));
+  text-decoration: none;
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+
+.ins .sb-download:hover {
+  background: rgb(var(--color-panel));
+  box-shadow: inset 0 0 0 1px rgb(var(--color-navy-40));
+}
+
+.ins .sb-download:focus-visible {
+  outline: 2px solid rgb(var(--color-focus));
+  outline-offset: 2px;
+}
+
+.ins .sb-download .ph-ico {
+  width: 15px;
+  height: 15px;
+  margin-left: 0;
 }
 
 .ins .sb-data summary {

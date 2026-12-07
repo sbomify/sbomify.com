@@ -1,0 +1,10 @@
+{{- /* Every research chart on a page as returned by research/chart-image.html,
+       in page order: for structured data and the image sitemap. Context: the
+       page. */ -}}
+{{- $out := slice -}}
+{{- if in .RawContent "research-chart" -}}
+  {{- range findRESubmatch `(?s)\{\{<\s*research-chart\s*>\}\}(.*?)\{\{<\s*/research-chart\s*>\}\}` .RawContent -}}
+    {{- with partial "research/chart-image.html" (dict "inner" (index . 1) "page" $) }}{{ $out = $out | append . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

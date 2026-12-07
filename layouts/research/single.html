@@ -44,7 +44,7 @@
                 {{ end }}
                 <section class="research-cite" id="cite">
                     <h2>How to cite</h2>
-                    <p>You are welcome to quote and link to this research. Please credit sbomify insights and link to this page:</p>
+                    <p>You are welcome to quote this research and to use its charts: every chart has a branded image under it to download. Please credit sbomify insights and link to this page:</p>
                     <p class="research-cite-text">{{ $cite }}</p>
                 </section>
             </article>
@@ -95,7 +95,6 @@
     {{ partial "dawn-cta.html" (dict "kicker" "Know what you ship" "title" "Turn the CVE flood into a short list" "text" "Match every new vulnerability to the components in your releases, with fixes and exploit status, from one platform." "location" "research_end") }}
 
 </div>
-<noscript><style>.ins .sb-plot { display: none; }</style></noscript>
 {{ $js := resources.Get "js/research-charts.js" | minify | fingerprint }}
 <script src="{{ $js.RelPermalink }}" defer></script>
 {{ end }}

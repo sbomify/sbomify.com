@@ -22,6 +22,8 @@ on:
       - 'data/**'
       - 'tailwind.config.js'
       - '_assets/**'
+      - 'scripts/**'
+      - 'assets/js/**'
 
 permissions:
   contents: read
@@ -161,6 +163,9 @@ jobs:
 
       - name: Build SBOM checker
         run: bun run build:tools
+
+      - name: Build research chart images
+        run: bun run build:charts
 
       - name: Build Hugo site
         run: hugo --minify

@@ -4,6 +4,11 @@
  * with its caption, its spec as JSON, an empty .sb-plot sized to the chart, and the data as a table, so the
  * page reads without JavaScript and in its Markdown copy. This script draws the chart into .sb-plot.
  *
+ * The same code renders the branded, downloadable PNG of every chart at build time
+ * (scripts/build-research-charts.ts, run with window.SBCHARTS_MANUAL set), so the image and the page always match.
+ * The shortcode puts that PNG in .sb-plot as .sb-static for readers and crawlers without JavaScript; it is hidden
+ * once the chart is drawn.
+ *
  * Types (all take "format": int | k | pct (0..1) | pct1 | x | dec1 | dec2, "height"):
  *   line      x[], series[{name, values[], highlight?, context?, dashed?, color?}], area?, annotations[{x, label}]
  *   column    x[], series[{name, values[], color?}], stacked?, normalize? (100% stacks), highlightX?
@@ -335,23 +340,26 @@
   }
 
   const TYPES = { line, column, hbar, dumbbell, heatmap, waffle };
-  function render(fig) {
+  function render(fig, width) {
     const sc = fig.querySelector('script[type="application/json"]');
     const plot = fig.querySelector(".sb-plot");
     if (!sc || !plot) return;
     let s;
     try { s = JSON.parse(sc.textContent); } catch (e) { return; }
     fig.querySelectorAll(".sb-legend,.sb-tip").forEach((n) => n.remove());
-    plot.replaceChildren();
-    const W = Math.max(320, Math.round(plot.clientWidth || 720));
+    plot.querySelectorAll(":scope > :not(.sb-static)").forEach((n) => n.remove());
+    const W = width || Math.max(320, Math.round(plot.clientWidth || 720));
     (TYPES[s.type] || line)(fig, plot, s, W);
+    const svg = plot.querySelector(":scope > svg");
+    if (svg && s.title) svg.setAttribute("aria-label", "Chart: " + s.title);
     plot.style.minHeight = "";
     fig.classList.add("is-drawn");
   }
-  function renderAll() { document.querySelectorAll("figure.sb-fig").forEach(render); }
+  function renderAll() { document.querySelectorAll("figure.sb-fig").forEach((fig) => render(fig)); }
+  window.SBCharts = { renderAll, render, fmt };
+  if (window.SBCHARTS_MANUAL) return;
   let lastW = 0, timer;
   window.addEventListener("resize", () => { clearTimeout(timer); timer = setTimeout(() => { if (Math.abs(window.innerWidth - lastW) > 40) { lastW = window.innerWidth; renderAll(); } }, 150); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => { lastW = window.innerWidth; renderAll(); });
   else { lastW = window.innerWidth; renderAll(); }
-  window.SBCharts = { renderAll, fmt };
 })();

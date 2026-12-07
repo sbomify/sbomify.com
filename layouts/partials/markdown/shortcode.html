@@ -33,7 +33,7 @@
 {{- else if eq .Name "check-list-item" -}}
   {{- $s = printf "- **%s**: %s" (.Get "title") (.Get "description") -}}
 {{- else if eq .Name "research-chart" -}}
-  {{- /* The chart's caption and source over its data as a table. */ -}}
+  {{- /* The chart's caption, its data as a table, the source and the branded image. */ -}}
   {{- $c := .Inner | strings.TrimSpace | transform.Unmarshal -}}
   {{- $t := partial "research/chart-table.html" $c -}}
   {{- $lines := slice (printf "**Chart: %s**" $c.title) -}}
@@ -42,6 +42,9 @@
   {{- range $t.rows }}{{ $tbl = $tbl | append (printf "| %s |" (delimit .c " | ")) }}{{ end -}}
   {{- $lines = $lines | append (delimit $tbl "\n") -}}
   {{- with $c.source }}{{ $lines = $lines | append . }}{{ end -}}
+  {{- with partial "research/chart-image.html" (dict "inner" .Inner "page" .Page) -}}
+    {{- $lines = $lines | append (printf "![%s](%s)\n\n[Download this graph](%s)" .alt .img.Permalink .img.Permalink) -}}
+  {{- end -}}
   {{- $s = delimit $lines "\n\n" -}}
 {{- else if eq .Name "research-callout" -}}
   {{- $s = printf "> **%s**\n>\n> %s" (.Get "title") (.Inner | strings.TrimSpace | replaceRE `\n` "\n> ") -}}

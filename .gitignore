@@ -11,3 +11,6 @@ node_modules
 static/js/sbom-checker/
 data/sbom_checker.json
 _tools/sbom-checker/src/schema/generated/
+
+# Research chart PNGs (bun run build:charts)
+assets/research-charts/

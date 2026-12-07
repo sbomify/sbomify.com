@@ -1,5 +1,5 @@
 {{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   {{- range .Pages }}
     {{- if ne (.Params.noindex | default false) true }}
   <url>
@@ -12,6 +12,12 @@
     {{- end }}
     {{- if ge .Sitemap.Priority 0.0 }}
     <priority>{{ .Sitemap.Priority }}</priority>
+    {{- end }}
+    {{- /* Research charts' branded PNGs (layouts/partials/research/chart-image.html). */ -}}
+    {{- range partial "research/chart-images.html" . }}
+    <image:image>
+      <image:loc>{{ .img.Permalink }}</image:loc>
+    </image:image>
     {{- end }}
   </url>
     {{- end }}

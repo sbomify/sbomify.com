@@ -8,10 +8,12 @@
   "scripts": {
     "build:fonts": "mkdir -p assets/fonts && FONT_DIR=$([ -d /usr/local/bun-deps/node_modules/@fontsource-variable ] && echo /usr/local/bun-deps/node_modules || echo node_modules) && cp $FONT_DIR/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2 assets/fonts/ && cp $FONT_DIR/@fontsource-variable/figtree/files/figtree-latin-ext-wght-normal.woff2 assets/fonts/",
     "build:css": "bun run build:fonts && postcss _assets/css/tailwind.css -o assets/css/styles.css",
+    "build:charts": "bun scripts/build-research-charts.ts",
     "build:d2": "bun scripts/watch-d2.ts",
-    "build:hugo": "hugo --minify --environment production",
+    "build:hugo": "bun run build:charts && hugo --minify --environment production",
     "build:tools": "cd _tools/sbom-checker && bun install --frozen-lockfile && bun run build",
     "test:tools": "cd _tools/sbom-checker && bun install --frozen-lockfile && bun run typecheck && bun test",
+    "watch:charts": "bun scripts/build-research-charts.ts --watch",
     "watch:css": "bun run build:fonts && postcss _assets/css/tailwind.css -o assets/css/styles.css --watch",
     "watch:d2": "bun scripts/watch-d2.ts --watch",
     "lint": "bun run lint:markdown && bun run lint:d2",
@@ -35,6 +37,9 @@
     "update-browserslist-db": "^1.1.4"
   },
   "devDependencies": {
-    "dprint": "^0.50.2"
+    "@resvg/resvg-wasm": "2.6.2",
+    "dprint": "^0.50.2",
+    "linkedom": "^0.18.15",
+    "opentype.js": "^2.0.0"
   }
 }
