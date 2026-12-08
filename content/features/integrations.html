@@ -3,7 +3,7 @@ layout: ins
 title: Integrations
 seo_title: "Integrations: SBOM Generation in CI, Vulnerability Scanning and Enrichment"
 description: "Seamlessly integrate SBOM generation, analysis, and enrichment into your existing workflow."
-keywords: [SBOM integrations, SBOM GitHub Action, GitLab CI SBOM, Bitbucket Pipelines SBOM, SBOM Docker image, SBOM CLI, Google OSV, Dependency-Track, SBOM enrichment, cdxgen, Syft]
+keywords: [SBOM integrations, SBOM GitHub Action, GitLab CI SBOM, Bitbucket Pipelines SBOM, SBOM Docker image, SBOM CLI, Google OSV, Dependency-Track, SBOM enrichment, cdxgen, Syft, Slack, Vanta]
 ---
 
 <div class="ins">
@@ -402,6 +402,36 @@ uvx sbomify-action</code></pre>
                     <li><span>Branch or ref</span><span>CI</span></li>
                 </ul>
                 <p class="bundle-foot">{{< ph "file-code" >}}Supplier, authors, licence and VCS details can also come from <code>sbomify.json</code></p>
+            </figure>
+        </div>
+    </section>
+
+    {{< comment >}}Workspace integrations: Slack, Vanta and MCP{{< /comment >}}
+    <section class="section" id="workspace-integrations">
+        <div class="wrap cra-split">
+            <div class="cra-split-copy">
+                <span class="kicker">Workspace integrations</span>
+                <h2 class="sec-title">Your team's tools. <span class="soft">Connected from Settings.</span></h2>
+                <p class="sec-lede">Owners and admins connect them under Settings, Integrations. Each workspace connects its own accounts.</p>
+                <ul class="cra-points">
+                    <li>{{< ph "slack-logo" >}}<span><b>Slack:</b> post the VEX review queue, new vulnerabilities and a daily digest to the channels you choose. Disconnecting revokes the token.</span></li>
+                    <li>{{< ph "seal-check" >}}<span><b>Vanta:</b> read your frameworks and controls, such as SOC 2, from your own Vanta account. A framework you already track by hand is linked to Vanta's, not copied. Nothing reaches your Trust Center until you publish it.</span></li>
+                    <li>{{< ph "robot" >}}<span><b>AI agents:</b> connect Claude Code, Cursor or any MCP client to the <a href="/features/ai-agents/">MCP server</a>.</span></li>
+                </ul>
+            </div>
+
+            <figure class="bundle" data-reveal>
+                <div class="bundle-head">
+                    <span class="bundle-ico">{{< ph "gear" >}}</span>
+                    <span><b>Settings, Integrations</b><span>Per workspace</span></span>
+                </div>
+                <ul class="bundle-files">
+                    <li><span>VEX review queue</span><span>To Slack</span></li>
+                    <li><span>New vulnerabilities</span><span>To Slack</span></li>
+                    <li><span>Daily vulnerability digest</span><span>To Slack</span></li>
+                    <li><span>Frameworks and controls</span><span>From Vanta</span></li>
+                </ul>
+                <p class="bundle-foot">{{< ph "lock-simple" >}}Read-only: sbomify never writes back to Vanta</p>
             </figure>
         </div>
     </section>

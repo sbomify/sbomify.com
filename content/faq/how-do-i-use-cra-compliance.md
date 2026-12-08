@@ -20,6 +20,8 @@ The CRA Compliance Wizard is available on the **Business** and **Enterprise** pl
 
 Open **Compliance** in the sidebar. It lists every CRA assessment in the workspace. Click **Start assessment**, choose a product, and click **Start scope screening**. You can also start from the **CRA Compliance** card on a product's page (**Start Scope Screening**).
 
+CRA assessments are for workspace owners and admins: they start, read and edit them. Over the API or MCP, a token needs `cra_assessment:read` to read an assessment and `cra_assessment:manage` to start or change one, so only a **Full access** token can start an assessment. Being able to edit the product is not enough. See [How do I create an API token?](/faq/how-do-i-create-an-api-token/).
+
 Not every product needs to file CRA conformity. Before the wizard opens, sbomify runs a short **scope screening**: five questions from Article 2 and Article 3 of the [CRA](/compliance/eu-cra/) that decide whether it applies:
 
 - Does the product have a remote data connection?

@@ -37,11 +37,15 @@ When a vulnerability does not affect your product, record that:
 3. Pick a **State**, such as **Not affected**, and a **Justification**, such as **Code not reachable**
 4. Add a short note on why the decision holds for this product, then click **Save decision**
 
-sbomify writes the decision into a [VEX](/faq/how-do-i-use-vex/) for the component. The finding leaves the open list, and the counts drop. Nothing is deleted: switch the status filter to **Closed by a decision** to see it, with the reason attached.
+sbomify writes the decision into a [VEX](/faq/how-do-i-use-vex/) for the component. The finding leaves the open list, and the counts drop, including the open vulnerability count. Nothing is deleted: switch the status filter to **Closed by a decision** to see it, with the reason attached.
 
 ## Approve rulings on the Review tab
 
 Rulings from an AI agent, and VEX uploads sent for approval, do not apply on their own. They wait on the **Review** tab until someone signs off. Each submission shows the agent's reasoning, every ruling, and how many vulnerabilities it would hide. Click **Approve**, and the rulings apply. Decided submissions stay on record under **Decided**, with who approved them and when.
+
+Owners, admins, members and operators can approve an agent's rulings. Approving an uploaded VEX document also needs permission to publish artifacts, so operators cannot approve those.
+
+To hear about new submissions without watching the tab, [post the VEX approval queue to Slack](/faq/how-do-i-send-sbomify-notifications-to-slack/).
 
 An agent sends rulings with an API token that has the **AI agent** scope. See [How do I create an API token?](/faq/how-do-i-create-an-api-token/).
 
@@ -56,3 +60,4 @@ If the finding is real and your customers need to know, publish a [security advi
 - [How do I use VEX with sbomify?](/faq/how-do-i-use-vex/) - how decisions and uploaded VEX suppress findings
 - [How does sbomify count vulnerabilities?](/faq/how-does-sbomify-count-vulnerabilities/) - what the numbers on the page mean
 - [How do I publish a security advisory?](/faq/how-do-i-publish-a-security-advisory/) - tell customers about the ones that matter
+- [How do I send sbomify notifications to Slack?](/faq/how-do-i-send-sbomify-notifications-to-slack/) - post the Review queue and new vulnerabilities to a channel
