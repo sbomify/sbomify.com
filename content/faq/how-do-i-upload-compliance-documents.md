@@ -14,7 +14,7 @@ url: /faq/how-do-i-upload-compliance-documents/
 
 ## Uploading compliance documents
 
-sbomify treats compliance documents - such as SOC 2 Type II reports, ISO 27001 certificates, CE certificates, and other attestations - as **Document components**. Like SBOM components they hold versioned artifacts, but their content is a document instead of an SBOM. PDF, Word, text, and markdown files all work. Marking the component as **workspace-wide** means it is not tied to one product, so a single SOC 2 report can serve every product that needs it, without re-uploading. Only workspace-wide documents earn a certification badge on your Trust Center.
+sbomify treats compliance documents - such as SOC 2 Type II reports, ISO 27001 certificates, CE certificates, and other attestations - as **Document components**. Like xBOM components (the app's name for components that hold an SBOM, CBOM or other bill of materials) they hold versioned artifacts, but their content is a document instead of an SBOM. PDF, Word, text, and markdown files all work. Marking the component as **workspace-wide** means it is not tied to one product, so a single SOC 2 report can serve every product that needs it, without re-uploading. Only workspace-wide documents earn a certification badge on your Trust Center.
 
 To upload a compliance document:
 

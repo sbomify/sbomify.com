@@ -4,7 +4,7 @@ description: "Walk through uploading detached cryptographic signatures (cosign-b
 answer: "sbomify accepts a detached signature on every SBOM via `POST /api/v1/sboms/sbom/<id>/signature` (with an `X-Signature-Type` header naming `cosign-bundle`, `pgp-detached`, or `pkcs7`) and a separate in-toto / DSSE provenance attestation via `POST /api/v1/sboms/sbom/<id>/provenance`. Once attached, Signed and Provenance badges appear on the SBOM detail page and the SBOM Verification plugin turns them into findings (digest integrity, signature presence + validity, provenance presence + digest match, plus a GitHub attestation lookup) on every assessment cycle."
 tldr: "Each SBOM in sbomify can carry a detached signature and a SLSA provenance attestation as separate, opaque blobs. Signatures arrive as raw bytes plus a format header; provenance arrives as JSON (DSSE envelope or direct in-toto Statement) and is rejected on upload if its subject digest does not match the SBOM. The SBOM Verification plugin then turns both into pass/fail findings on every assessment run."
 weight: 86
-keywords: [SBOM signature, SBOM provenance, in-toto attestation, DSSE envelope, cosign-bundle, PGP detached signature, PKCS7 signature, SLSA provenance, sbomify sign API, SBOM verification plugin, signed SBOM, attestation]
+keywords: [SBOM signature, SBOM provenance, in-toto attestation, DSSE envelope, cosign-bundle, PGP detached signature, PKCS7 signature, SLSA provenance, sbomify sign API, SBOM verification plugin, signed SBOM, attestation, cosign attest-blob, intoto.jsonl, legacy cosign bundle]
 url: /faq/how-do-i-use-signature-files/
 ---
 
@@ -29,16 +29,21 @@ The signature endpoint takes raw bytes in the request body plus an `X-Signature-
 | `pgp-detached`           | Long-lived organisational GPG keys                                       | `gpg --detach-sign --armor sbom.cdx.json`                                                                                                                   |
 | `pkcs7`                  | Enterprise X.509 certificate chains, code-signing certs, hardware tokens | `openssl smime -sign -binary -outform DER`                                                                                                                  |
 
+For `cosign-bundle`, both the current Sigstore bundle format and the older cosign bundle (the one with `base64Signature`, `cert` and `rekorBundle`) are accepted. sbomify verifies an older bundle by fetching its inclusion proof from the public Rekor transparency log.
+
 The format string is the only thing sbomify uses to discriminate, the bytes themselves are stored opaquely. An unknown format value is rejected with `400 Bad Request`. Every SBOM holds at most one signature; uploading a second time without first removing the old one returns `409 Conflict`.
 
 ## Provenance formats sbomify accepts
 
-The provenance endpoint takes a JSON body. Two shapes are recognised:
+The provenance endpoint takes a JSON body. Three shapes are recognised:
 
-- **DSSE envelope**: the standard Sigstore-issued wrapper, identified by a top-level `payloadType` + `payload` (base64-encoded in-toto Statement).
+- **DSSE envelope**: the standard Sigstore-issued wrapper, identified by a top-level `payloadType` + `payload` (base64-encoded in-toto Statement), as written by slsa-github-generator.
+- **Sigstore bundle with a DSSE envelope**: what `cosign attest-blob --bundle` and GitHub artifact attestations write, identified by a `dsseEnvelope` field.
 - **Direct in-toto Statement**: the unwrapped Statement body itself, identified by a top-level `_type` and `subject`.
 
-Either way, sbomify decodes down to the in-toto Statement, walks the `subject[].digest.sha256` array, and rejects the upload (`400 Bad Request`) unless one of those digests matches the SBOM's stored SHA-256. The check is intentional: a provenance attestation that does not name the actual SBOM file is meaningless, and silently accepting one would hide that mismatch from downstream consumers.
+A multi-line `.intoto.jsonl` file works too, with one of these documents per line.
+
+Whatever the shape, sbomify decodes down to the in-toto Statements, walks the `subject[].digest.sha256` array, and rejects the upload (`400 Bad Request`) unless one of those digests, in any of the statements, matches the SBOM's stored SHA-256. The check is intentional: a provenance attestation that does not name the actual SBOM file is meaningless, and silently accepting one would hide that mismatch from downstream consumers.
 
 The accepted Statement is stored as-is, sbomify does not re-shape or re-canonicalise it.
 
@@ -76,13 +81,13 @@ curl -X POST "https://app.sbomify.com/api/v1/sboms/sbom/$SBOM_ID/provenance" \
     --data-binary @sbom.cdx.json.intoto.jsonl
 ```
 
-The endpoint accepts the in-toto JSON or the DSSE envelope and returns `201 Created` once the subject digest passes. A `400 Bad Request` with `error_code: BAD_REQUEST` and a message about the digest mismatch means the attestation does not name your SBOM, most often a sign that the SBOM was rebuilt after the attestation was issued.
+The endpoint accepts an in-toto Statement, a DSSE envelope, a Sigstore bundle or a multi-line `.intoto.jsonl` file, and returns `201 Created` once the subject digest passes. A `400 Bad Request` with `error_code: BAD_REQUEST` and a message about the digest mismatch means the attestation does not name your SBOM, most often a sign that the SBOM was rebuilt after the attestation was issued.
 
 ## Where the badges show up
 
 Once attached, two badges render on the SBOM detail page. To find it, open **Components**, open the component, then click the version you signed:
 
-- **Signed** (green padlock), the SBOM has a stored `signature_blob_key`.
+- **Signed** (green padlock), the stored signature verified in the latest SBOM Verification run. Hover it to see who signed. The chip follows the latest run, so it can also read **Checking signature** while a run is under way, **Signature invalid** when the signature did not verify, or **Signature not verified** when no run has checked it yet or the format cannot be validated (PGP and PKCS#7 today).
 - **Provenance** (blue shield), the SBOM has a stored `provenance_blob_key`.
 
 {{< video-embed-native video_url="https://marketing-assets.sbomify.com/screencasts/document_signatures.webm" title="Attaching a signature and provenance to an SBOM in sbomify" description="Narrated screencast: a pipeline signs an SBOM with cosign, posts the signature bundle and a SLSA provenance attestation to the API, and the SBOM detail page shows the Signed and Provenance badges and a passing SBOM Verification assessment." upload_date="2026-10-28T00:00:00Z" >}}

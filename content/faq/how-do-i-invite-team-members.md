@@ -45,3 +45,4 @@ There is no role switch on this tab. To give someone a different role, remove th
 - [How do I create an API token?](/faq/how-do-i-create-an-api-token/) - tokens are personal to each member
 - [How do I triage vulnerabilities?](/faq/how-do-i-triage-vulnerabilities/) - the work operators are there for
 - [How do I delete a workspace?](/faq/how-do-i-delete-a-workspace/) - owner only
+- [How do I use the audit log?](/faq/how-do-i-use-the-audit-log/) - what each member did, for owners and admins

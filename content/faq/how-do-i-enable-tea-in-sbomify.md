@@ -2,10 +2,10 @@
 title: "How do I enable the Transparency Exchange API (TEA) in sbomify?"
 description: "Step-by-step guide to enabling the Transparency Exchange API (TEA) in sbomify for automated SBOM discovery and distribution."
 answer: "Turn on your Trust Center under Settings > Trust Center and add a custom domain. Once the domain is verified, switch on Transparency Exchange API (TEA) in the Sharing section. TEA requires a Business plan or higher."
-tldr: "Turn on your Trust Center under Settings > Trust Center and add a custom domain. Once the domain is verified, switch on Transparency Exchange API (TEA) in the Sharing section. TEA requires a Business plan or higher."
+tldr: "Turn on your Trust Center under Settings > Trust Center and add a custom domain. Once the domain is verified, switch on Transparency Exchange API (TEA) in the Sharing section. sbomify serves TEA 1.0.0, and product pages show each TEI as tei://<domain>/uuid/<uuid>. TEA requires a Business plan or higher."
 plan: "Business+"
 weight: 72
-keywords: [TEA, Transparency Exchange API, SBOM distribution, SBOM discovery, sbomify TEA, enable TEA, .well-known/tea]
+keywords: [TEA, Transparency Exchange API, SBOM distribution, SBOM discovery, sbomify TEA, enable TEA, .well-known/tea, TEA 1.0.0, TEI, libtea]
 url: /faq/how-do-i-enable-tea-in-sbomify/
 ---
 
@@ -40,3 +40,21 @@ To enable it:
 5. In the **Sharing** section, switch on **Transparency Exchange API (TEA)**
 
 After TEA is enabled, the **TEA discovery endpoint** appears under the toggle, ready to copy. It lives at `https://<your-custom-domain>/.well-known/tea`. Consumers can hit that endpoint to programmatically discover and pull your published SBOMs and other transparency artifacts. A TEA client follows it to your public products, and from there to each release and its artifacts. TEA support in sbomify is in beta.
+
+## Which TEA version sbomify serves
+
+sbomify serves TEA **1.0.0**, at `/tea/v1.0.0/` on your custom domain, and at `/public/<workspace_key>/tea/v1.0.0/` on the sbomify app host. `.well-known/tea` and `/discovery` list `1.0.0` as the only version.
+
+TEA 0.4.0 is no longer served. Requests to `/tea/v0.4.0/...` get a 404. If you consume sbomify with [libtea](https://github.com/sbomify/py-libtea), the Python TEA client, versions 26.x find 1.0.0 on their own. Clients on libtea 0.5.x only speak 0.4.0 and stop working, so upgrade them.
+
+## Sharing your product's TEI
+
+Each public product page shows its Transparency Exchange Identifier (TEI), ready to copy, in the form `tei://<your-domain>/uuid/<uuid>`. That is the value to give consumers: a TEA client turns it into the discovery request for your domain.
+
+A TEI in the older `urn:tei:...` form that you shared before still resolves through `/discovery`. TEA clients only route that form to 0.4.0, though, so share the `tei://` form from now on.
+
+## Further reading
+
+- [How do I set up a Trust Center?](/faq/how-do-i-set-up-a-trust-center/) - the Trust Center and custom domain TEA runs on
+- [How do I create a software release?](/faq/how-do-i-create-a-software-release/) - the releases a TEA client walks through
+- [What is a CBOM?](/faq/what-is-a-cbom/) - CBOMs are served over TEA too

@@ -42,6 +42,7 @@ For large organizations with advanced security and compliance needs:
 
 - SSO/SAML integration
 - Custom roles and permissions
+- [Workspace audit log](/faq/how-do-i-use-the-audit-log/), with CSV and JSON Lines export
 - Your choice of Dependency Track server
 - Dedicated support
 - SLA guarantees

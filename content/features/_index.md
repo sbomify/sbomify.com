@@ -25,7 +25,7 @@ Every SBOM is scanned with OSV, or Dependency-Track on Business and above, and t
 
 ### AI Agents
 
-sbomify is built for the agents you already use, such as Claude Code and Cursor, through its API and MCP server. An AI agent token can triage vulnerabilities and draft advisories, but a person approves everything that reaches a customer. [See how AI agents work →](/features/ai-agents/)
+sbomify is built for the agents you already use, such as Claude Code and Cursor, through its API and MCP server. Connect with a token, or sign in from a client that speaks MCP OAuth. An AI agent token can triage vulnerabilities and draft advisories, but a person approves everything that reaches a customer. [See how AI agents work →](/features/ai-agents/)
 
 ### SBOM Hierarchy
 
@@ -35,7 +35,7 @@ Understand complex relationships between your software components with our hiera
 
 ### Integrations
 
-Seamlessly connect sbomify with your existing tools and workflows. Our integration ecosystem supports popular CI/CD platforms, security tools, and development environments. [View available integrations →](/features/integrations/)
+Seamlessly connect sbomify with your existing tools and workflows. Our integration ecosystem supports popular CI/CD platforms, security tools, and development environments. Post vulnerability news to Slack, and bring your Vanta frameworks into your Trust Center. [View available integrations →](/features/integrations/)
 
 ### Why Now?
 
