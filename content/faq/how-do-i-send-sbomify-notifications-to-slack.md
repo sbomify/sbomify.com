@@ -38,7 +38,7 @@ If a channel is archived or the app is removed from it, that one message shows t
 
 Click **Disconnect** in the Slack section. sbomify stops posting to every channel and asks Slack to revoke its token, so the app no longer works in your Slack workspace. If Slack cannot be reached at that moment, sbomify tells you to remove the app in Slack yourself.
 
-Reconnecting to the same Slack workspace keeps your channel choices. Connecting a different Slack workspace clears them.
+Disconnecting also clears your channel choices. If sbomify asks you to reconnect Slack, reconnecting to the same Slack workspace keeps them, and connecting a different Slack workspace clears them.
 
 ## Self-hosting
 

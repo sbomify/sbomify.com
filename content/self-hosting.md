@@ -229,9 +229,9 @@ Migrations run before the new web and worker containers start. Take a database s
 
 Before you move to v26.12.0, on Compose or Helm:
 
-- **Helm users set `image.tag: v26.12.0`.** The chart's `appVersion` still points at `v26.11.1`. The chart also now refuses to render without `auth.keycloak.serverUrl` or `auth.oidc.discoveryUrl`, with `objectStorage.useWorkloadIdentity` and the region `auto`, or with an `example.*` ACME email.
+- **Helm users set `image.tag: v26.12.0`.** The chart's `appVersion` still points at `v26.11.1`. The chart now accepts `auth.oidc.discoveryUrl` in place of `auth.keycloak.serverUrl`, and one of the two is required. It also now refuses `objectStorage.useWorkloadIdentity` with the region `auto`, and a placeholder ACME email (`example.com`, `.net` or `.org`, or a reserved domain such as `.test` or `.local`).
 - **Remove `VANTA_CLIENT_ID`, `VANTA_CLIENT_SECRET` and `VANTA_OAUTH_AUTHORIZE_URL`.** They are no longer read. Each workspace now connects its own Vanta app; see [Vanta](#vanta). Existing Vanta connections fail their next sync and ask an admin for credentials.
-- **Remove any `TEAMS_*` settings.** They are gone, along with the `Team` model alias and the `teams:` URL namespace. Only out-of-tree code is affected; API names such as `team_key` are unchanged.
+- **Out-of-tree code only:** the `Team` model alias, the `teams:` URL namespace and the `TEAMS_SUPPORTED_ROLES` and `TEAMS_INVITABLE_ROLES` setting aliases are gone. They were never environment variables, so there is nothing to remove from `override.env` or Helm values. API names such as `team_key` are unchanged.
 - **Upgrade TEA clients.** sbomify now serves TEA 1.0.0 only, at `/tea/v1.0.0/`. Requests to `/tea/v0.4.0/` get a 404, so clients on libtea 0.5.x stop working.
 - **Check API automations for new 403s.** Tokens are held to their scopes in more places. Grant the missing scope if an automation is refused.
 

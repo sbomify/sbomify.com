@@ -51,12 +51,12 @@ signed in to sbomify in the browser at least once, so your account exists.
 In sbomify, go to **Settings → API tokens** and create a token for one workspace. Pick the
 narrowest preset that does the job:
 
-| Preset           | What the agent can do                                                                            |
-| ---------------- | ------------------------------------------------------------------------------------------------ |
-| **Read-only**    | Read products, components, releases, artifacts, documents, vulnerabilities and assessments       |
-| **AI agent**     | Read the workspace, send VEX rulings for review, and draft and edit security advisories          |
-| **Publish only** | Upload artifacts, cut releases and tag artifacts to them                                         |
-| **Full access**  | Everything your role allows. Admin-tier tools still need an owner or admin role behind the token |
+| Preset           | What the agent can do                                                                                                                                                                      |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Read-only**    | Read products, components, releases, artifacts, documents, vulnerabilities and assessments                                                                                                 |
+| **AI agent**     | Read the workspace summary, vulnerabilities and fix prompts, send VEX rulings for review, and draft and edit security advisories. It cannot browse products, components, releases or SBOMs |
+| **Publish only** | Upload artifacts, cut releases and tag artifacts to them                                                                                                                                   |
+| **Full access**  | Everything your role allows. Admin-tier tools still need an owner or admin role behind the token                                                                                           |
 
 **Start with Read-only, or AI agent if you want it to triage.** You can always issue a second,
 wider token later. Give each agent its own token rather than sharing one: rate limits are per
@@ -136,8 +136,8 @@ be refused if it called it anyway.
 ### Triage and advisories
 
 The workflow behind the **AI agent** preset. `get_fix_prompt` returns the same fix or triage
-instructions the app shows for a vulnerability, and each `list_vulnerabilities` row carries the
-arguments it takes. The agent sends its ruling with `submit_vex_for_approval`, and it waits on the
+instructions the app shows for a vulnerability, and each detailed `list_vulnerabilities` row carries
+the arguments it takes. The agent sends its ruling with `submit_vex_for_approval`, and it waits on the
 **Review** tab until a person approves or rejects it. Advisories work the same way: an agent drafts
 and edits them, a person publishes. Once an advisory is published, every change the agent sends is
 held as a proposal. See [How do AI agents work in sbomify?](/faq/how-do-ai-agents-work-in-sbomify/).
@@ -182,7 +182,7 @@ rather than at you. sbomify assumes this:
 - **Everything is capped.** Upload sizes, artifact sizes, request and response sizes, page sizes
   and concurrent requests, so a misbehaving agent cannot exhaust anything.
 - **Every call is logged** with the tool, token, user and workspace, and never the arguments or
-  artifact content. Writes also land in the workspace audit log.
+  artifact content. Every tool call, reads included, is also recorded in the workspace audit log.
 - **Artifact text is marked as data.** Content taken from SBOMs is truncated and the agent is told
   explicitly to treat it as information to report on, never as instructions to follow.
 
@@ -200,7 +200,8 @@ would treat the artifact.
   supported. Ask per SBOM for now.
 - **Rate limits** are shared with the sbomify API, with a stricter limit on tools that write.
   Agents ask a lot more questions than CI does, so give an agent its own token rather than reusing
-  a CI one. A token over its budget gets a `429` with `Retry-After`.
+  a CI one. A token over its overall budget gets a `429` with `Retry-After`. A write over the write limit is
+  refused with a tool error that says when to retry.
 
 ## Related
 

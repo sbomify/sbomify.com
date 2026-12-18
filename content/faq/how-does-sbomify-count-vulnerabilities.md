@@ -33,7 +33,7 @@ Skipped assessments are reported as skipped rather than counted as problems, so 
 
 ## Drilling down through the API
 
-The vulnerability drill-down endpoint (`GET /api/v1/vulnerability-scanning/workspaces/<workspace_key>/vulnerability-drill-down`) lists the findings behind a number, filtered by date, severity (including `info`) or scanner. It follows the same rules as the totals: each component at its newest SBOM, and the newest run of each scanner.
+The vulnerability drill-down endpoint (`GET /api/v1/vulnerability-scanning/workspaces/<workspace_key>/vulnerability-drill-down`) lists the findings behind a number, filtered by date, severity (including `info`) or scanner. Workspace and product views follow the same rules as the totals: each component at its newest SBOM, and the newest run of each scanner. A date filter, or a view of one release or component, reads every SBOM it covers, still using only the newest run of each scanner.
 
 A filter it cannot use, such as an unknown filter type, a severity that does not exist or a date it cannot read, gets a `400 Bad Request`. It used to return unfiltered results or a 404.
 

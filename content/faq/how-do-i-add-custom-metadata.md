@@ -12,7 +12,7 @@ url: /faq/how-do-i-add-custom-metadata/
 
 Your workspace often needs to keep its own facts next to a product or component: the team that owns it, a cost centre, a ticket queue or a deployment tier. None of these belong in an SBOM. Custom metadata gives each product and component a set of key/value pairs for them.
 
-The values are plain text. There are no types and no nesting: what you put in is what you get back.
+The values are plain text. There are no types and no nesting.
 
 ## On a product
 
@@ -30,7 +30,7 @@ The values are plain text. There are no types and no nesting: what you put in is
 ## The rules
 
 - Up to 50 pairs per product or component
-- Keys are up to 128 characters and must be unique. Spaces around a key are trimmed, so `team` and `team` count as the same key
+- Keys are up to 128 characters and must be unique. Spaces at the start or end of a key or value are trimmed, so a key typed with a trailing space is the same key as one without
 - Values are up to 1,024 characters. An empty value is allowed
 - Rows you leave completely blank are dropped
 - Pairs are listed in alphabetical order of their keys

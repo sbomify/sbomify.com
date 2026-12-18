@@ -34,7 +34,8 @@ A scope only narrows what your role allows. A few actions are left out of the **
 
 - Changing compliance controls: activating or importing a framework, setting control statuses and evidence, and running a sync (`controls:manage`)
 - Starting or saving a CRA assessment (`cra_assessment:manage`). **Read-only** can read an assessment (`cra_assessment:read`). Both are for owners and admins
-- Approving a VEX document that was uploaded for review. That also needs permission to publish artifacts (`artifact:publish`), which operators do not have
+
+Approving rulings or a VEX document waiting on the **Review** tab is never done with a token, whatever its scope: a person signs in to approve it.
 
 **Publish only** and **AI agent** tokens cannot read private components either: a product read with one of them leaves its private components out, and out of its counts.
 
