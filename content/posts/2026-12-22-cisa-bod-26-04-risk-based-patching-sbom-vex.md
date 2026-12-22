@@ -1,12 +1,12 @@
 ---
-title: "CISA BOD 26-04: Federal Patching Now Runs on Exposure, Not CVSS. Your SBOM and VEX Are the Context."
+title: "CISA BOD 26-04: Federal Patching Runs on Exposure, Not CVSS. Your SBOM and VEX Supply the Context."
 seo_title: "CISA BOD 26-04 Explained: Risk-Based Patching, KEV, SBOM and VEX"
 description: "CISA's BOD 26-04 replaces BOD 22-01 and BOD 19-02 with remediation timelines set by four factors: public exposure, KEV status, automatable exploitation and technical impact. What the directive requires, how the timelines work, and why SBOMs and VEX are how you answer it."
 keywords: "BOD 26-04, CISA BOD 26-04, Binding Operational Directive 26-04, Prioritizing Security Updates Based on Risk, BOD 22-01 revoked, BOD 19-02 revoked, KEV, Known Exploited Vulnerabilities, KEV remediation timelines, risk-based patching, vulnerability prioritization, SSVC, Vulnrichment, automatable, technical impact, publicly exposed, forensic triage, CVSS, FCEB, FedRAMP, SBOM, VEX, vulnerability triage, threat modeling"
 categories:
   - education
 tags: [cisa, kev, vulnerability-management, vex, sbom, compliance]
-tldr: "BOD 26-04, issued by CISA on June 10, 2026, revokes BOD 22-01 and BOD 19-02. Federal civilian agencies now get a remediation deadline from four questions: is the asset publicly exposed, is the CVE in KEV, can exploitation be automated, and does it give partial or total control. The answers range from three days plus a forensic triage to \"fix on system upgrade\", and CVSS is no longer required for prioritization. Three of the four answers are published per CVE. The fourth, exposure, depends on where the vulnerable code runs, which is the same context we argued for in our SBOM, VEX and threat modelling post. An SBOM tells you whether the CVE is in the asset at all, and VEX records the decision you made."
+tldr: "BOD 26-04, issued by CISA on June 10, 2026, revokes BOD 22-01 and BOD 19-02. Federal civilian agencies get a remediation deadline from four questions: is the asset publicly exposed, is the CVE in KEV, can exploitation be automated, and does it give partial or total control. The answers range from three days plus a forensic triage to \"fix on system upgrade\", and CVSS is no longer required for prioritization. Three of the four answers are published per CVE. The fourth, exposure, depends on where the vulnerable code runs, which is the same context our Threatplane post on SBOM and VEX triage argued for. An SBOM tells you whether the CVE is in the asset at all, and VEX records the decision you made."
 author:
   display_name: Cowboy Neil
   login: Cowboy Neil
@@ -28,9 +28,11 @@ date: 2026-12-22
 slug: cisa-bod-26-04-risk-based-patching-sbom-vex
 ---
 
-A month ago, in [sbomify and Threatplane: Putting Vulnerabilities in Context](/2026/11/24/sbomify-and-threatplane-partnership/), we made a simple argument. A CVSS score describes a vulnerability, not your system. A CVSS 10 on an internal batch job is less urgent than a CVSS 7 on a public API, and the way to know the difference is to join what is in your software (the SBOM) with where that software runs (the threat model), then write the decision down as a VEX statement.
+On June 10, 2026, CISA issued [BOD 26-04: Prioritizing Security Updates Based on Risk](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk). It tells U.S. federal civilian agencies how fast to fix a vulnerability based on where it sits and what it lets an attacker do, rather than on its severity score.
 
-CISA has now written much the same logic into binding federal policy. [BOD 26-04: Prioritizing Security Updates Based on Risk](https://www.cisa.gov/news-events/directives/bod-26-04-prioritizing-security-updates-based-risk) tells U.S. federal civilian agencies how fast to fix a vulnerability based on where it sits and what it lets an attacker do, rather than on its severity score. This post walks through what the directive requires, and how SBOMs and VEX fit into answering it.
+In November, in [sbomify and Threatplane: Putting Vulnerabilities in Context](/2026/11/24/sbomify-and-threatplane-partnership/), we made the same argument from the vendor's side, without mentioning the directive. A CVSS score describes a vulnerability, not your system. A CVSS 10 on an internal batch job is less urgent than a CVSS 7 on a public API, and the way to know the difference is to join what is in your software (the SBOM) with where that software runs (the threat model), then write the decision down as a VEX statement.
+
+This post connects the two. It walks through what BOD 26-04 requires, and shows how the SBOM and VEX triage workflow from that post maps onto the directive's deadlines.
 
 Everything below about the directive comes from CISA's directive page and its [implementation guidance](https://www.cisa.gov/news-events/directives/bod-26-04-implementation-guidance-prioritizing-security-updates-based-risk). This is a summary, not legal advice; read the source if you are subject to it.
 
@@ -103,7 +105,7 @@ The required actions are phased from the date of issuance:
 - **Within 60 days:** update vulnerability management processes to remediate based on CVE data and the KEV Catalog.
 - **Within 180 days:** remediate every vulnerability "as quickly as possible and no later than" the Table 1 timelines, continuously identify and tag every asset reachable from outside the agency network (by organization, environment, exposure, and asset type), and make sure every asset in the CDM dashboard lists all its IP addresses, private ones included.
 
-With a June 10 issue date, the 180-day mark fell in early December. The Table 1 timelines are now the rule.
+With a June 10 issue date, the 180-day mark fell on December 7, 2026, so the Table 1 timelines are in force for agencies.
 
 CISA has obligations too: maintain KEV, publish vulnerability metadata through Vulnrichment, publish a standardized data schema for asset tagging, and reassess the Table 1 timelines every fiscal year to decide whether they should get shorter.
 
@@ -116,7 +118,7 @@ BOD 26-04 binds agencies, not vendors. The directive says it does not apply to c
 - For FedRAMP cloud services, agencies work through the FedRAMP PMO; for others, they work directly with the cloud provider so the supporting infrastructure follows the same requirements, with deviations documented.
 - For embedded third-party products, the guidance tells agencies to go to the vendor for the patch.
 
-In practice, your federal customers now have a deadline for each vulnerability in your product, and the deadline depends on facts only you can tell them quickly: whether a CVE affects your product at all, whether a fix exists, and when it ships.
+In practice, your federal customers have a deadline for each vulnerability in your product, and the deadline depends on facts only you can tell them quickly: whether a CVE affects your product at all, whether a fix exists, and when it ships.
 
 ## Where SBOMs and VEX Come In
 
@@ -126,7 +128,7 @@ It is worth being precise here. The directive and its guidance do not mention SB
 
 **The threat model answers "is it exposed?"** This is where our [Threatplane post](/2026/11/24/sbomify-and-threatplane-partnership/) comes back in. Three of the four questions are answered per CVE by CISA. The fourth, exposure, is a property of where a component runs. Mapping SBOM components to the assets in a threat model, with their trust boundaries and internet-facing paths, gives you that answer per component, not just per IP address. It is the difference between knowing a host is public and knowing whether the vulnerable library on it sits in the request path.
 
-**VEX answers "what did you decide, and why?"** BOD 26-04 makes some outcomes explicitly acceptable: an internal, non-KEV, non-automatable finding can wait for the next upgrade. That is a decision, and decisions need a record. A [VEX statement](/faq/how-do-i-use-vex/) is the standard, machine-readable way to say a product is `not_affected` (the vulnerable code is not present or not reachable), or that it is affected and the fix is scheduled. For a vendor, a VEX statement shipped alongside the SBOM is the fastest way to tell a federal customer that a newly listed KEV entry does not apply to your product, before their 3-day clock runs out on a question you could have answered.
+**VEX answers "what did you decide, and why?"** BOD 26-04 makes some outcomes explicitly acceptable: an internal, non-KEV, non-automatable finding can wait for the next upgrade. That is a decision, and decisions need a record. A [VEX statement](/faq/how-do-i-use-vex/) is the standard, machine-readable way to say a product is `not_affected` (the vulnerable code is not present or not reachable), or that it is affected and the fix is scheduled. For a vendor, a VEX statement shipped alongside the SBOM is the fastest way to tell a federal customer that a newly listed KEV entry does not apply to your product, before their 3-day clock runs out on a question you could have answered. sbomify has supported authoring, uploading and triaging VEX in CycloneDX, OpenVEX and CSAF since [v26.7.1](/2026/07/30/announcing-sbomify-v26-7-1-the-one-that-says-not-affected/).
 
 Put together, the workflow looks like this:
 
