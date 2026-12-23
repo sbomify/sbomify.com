@@ -33,7 +33,7 @@ sbomify's [free SBOM tools](/tools/) run entirely in your browser: no sign-up, a
 - [SBOM Scanning: Vulnerability Detection](/2026/02/01/sbom-scanning-vulnerability-detection/) – How to scan SBOMs for known vulnerabilities
 - [SBOM Management Best Practices](/2026/01/18/sbom-management-best-practices/) – Organizing, monitoring, and acting on SBOMs at scale
 - [What Is CTEM? Continuous Threat Exposure Management Explained](/2026/11/23/what-is-ctem-continuous-threat-exposure-management/) – Gartner's five-stage exposure management cycle and where SBOMs fit in
-- [CISA BOD 26-04: Risk-Based Patching, SBOM and VEX](/2026/12/22/cisa-bod-26-04-risk-based-patching-sbom-vex/) – How the directive that replaced BOD 22-01 sets deadlines by exposure, KEV status, automation and impact
+- [Your VEX Statements Matter More Under CISA's BOD 26-04](/2026/12/22/cisa-bod-26-04-risk-based-patching-sbom-vex/) – Why the directive that replaced BOD 22-01 makes vendor VEX statements count
 
 ---
 
@@ -55,7 +55,7 @@ See also the [FOSDEM schedule page](https://fosdem.org/2026/schedule/event/UYTGW
 
 {{< video-embed video_id="70h2IxtA6EI" title="Threat Modeling Meets SBOMs with Steve Springett & Jonny Tyers" description="Steve Springett, creator of CycloneDX and Dependency-Track, and Jonny Tyers, founder of Threatplane, on connecting threat models and SBOMs to triage a growing flood of CVEs: why a CVSS 10 is not always a 10, why VEX alone is not enough, and mapping SBOM components to threat model assets in CycloneDX 2.0." upload_date="2026-12-16T06:00:38-08:00" >}}
 
-See also [sbomify and Threatplane: Putting Vulnerabilities in Context](/2026/11/24/sbomify-and-threatplane-partnership/) and [CISA BOD 26-04: risk-based patching, SBOM and VEX](/2026/12/22/cisa-bod-26-04-risk-based-patching-sbom-vex/).
+See also [sbomify and Threatplane: Putting Vulnerabilities in Context](/2026/11/24/sbomify-and-threatplane-partnership/) and [Your VEX Statements Matter More Under CISA's BOD 26-04](/2026/12/22/cisa-bod-26-04-risk-based-patching-sbom-vex/).
 
 ### Introduction to SBOMs: sbomify at Ubuntu Engineering Sprint
 
