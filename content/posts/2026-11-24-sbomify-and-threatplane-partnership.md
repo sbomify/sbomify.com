@@ -112,6 +112,12 @@ Want help setting this up for your own products? [Contact sbomify sales](https:/
 
 This is a good example of the whole being greater than the sum of its parts. Neither tool had to change what it does best. Joining their data is what produces the insight.
 
+## Watch: Threat Modeling Meets SBOMs
+
+Steve Springett, creator of CycloneDX and Dependency-Track, and Jonny Tyers, founder of Threatplane, joined Viktor Petersson on Nerding Out With Viktor to dig into this approach: why a CVSS 10 is not always a 10, why VEX on its own is a "trust me" statement that needs evidence behind it, and how CycloneDX 2.0 blueprints will map SBOM components to threat model assets.
+
+{{< video-embed video_id="70h2IxtA6EI" title="Threat Modeling Meets SBOMs with Steve Springett & Jonny Tyers" description="Steve Springett, creator of CycloneDX and Dependency-Track, and Jonny Tyers, founder of Threatplane, on connecting threat models and SBOMs to triage a growing flood of CVEs: why a CVSS 10 is not always a 10, why VEX alone is not enough, and mapping SBOM components to threat model assets in CycloneDX 2.0." upload_date="2026-12-16T06:00:38-08:00" >}}
+
 ## Built for the Teams Doing the Work
 
 This partnership is aimed at the people who actually triage findings:
