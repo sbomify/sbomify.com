@@ -274,6 +274,7 @@ The analysis phase involves how you use the SBOM, typically for compliance or se
 - [sbomqs](https://github.com/interlynk-io/sbomqs) from Interlynk
 - [sbom-tools](https://github.com/sbom-tool/sbom-tools) from sbom-tool
 - [SecObserve](https://github.com/SecObserve/SecObserve) from Stefan Fleckenstein
+- [vciy](https://vciy.com/vex) ([GitHub Action](https://github.com/VoxellInc/vciy-action)) from Voxell, Inc.
 
 ---
 
