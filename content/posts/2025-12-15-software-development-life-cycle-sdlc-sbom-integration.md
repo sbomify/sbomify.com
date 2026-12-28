@@ -113,7 +113,7 @@ The SBOM becomes a release artifact alongside the software itself. Compliance fr
 
 ### During Maintenance
 
-As new vulnerabilities are discovered – often months or years after deployment – SBOMs allow organizations to quickly determine whether they are affected. When the [Log4Shell vulnerability](https://nvd.nist.gov/vuln/detail/CVE-2021-44228) was disclosed in December 2021, organizations with SBOMs could identify affected systems in minutes rather than weeks.
+As new vulnerabilities are discovered – often months or years after deployment – SBOMs allow organizations to quickly determine whether they are affected. When the [Log4Shell vulnerability](https://insights.sbomify.com/CVE-2021-44228/) was disclosed in December 2021, organizations with SBOMs could identify affected systems in minutes rather than weeks.
 
 ## SDLC Best Practices for Modern Teams
 

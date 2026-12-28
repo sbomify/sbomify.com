@@ -147,7 +147,7 @@ SBOMs are required or strongly recommended by multiple frameworks: U.S. Executiv
 
 ### How did Log4Shell demonstrate the need for SBOMs?
 
-When the Log4Shell vulnerability (CVE-2021-44228) was disclosed in December 2021, organizations with SBOMs identified affected systems in minutes by querying their component inventories. Organizations without SBOMs spent weeks manually auditing codebases and scanning infrastructure. This stark contrast made Log4Shell the most commonly cited example of why SBOMs are essential for cybersecurity incident response.
+When the Log4Shell vulnerability ([CVE-2021-44228](https://insights.sbomify.com/CVE-2021-44228/)) was disclosed in December 2021, organizations with SBOMs identified affected systems in minutes by querying their component inventories. Organizations without SBOMs spent weeks manually auditing codebases and scanning infrastructure. This stark contrast made Log4Shell the most commonly cited example of why SBOMs are essential for cybersecurity incident response.
 
 ### What is the relationship between SBOMs and vulnerability management?
 

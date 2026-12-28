@@ -25,7 +25,7 @@ date: 2024-04-03
 slug: demystifying-sboms-the-backbone-of-modern-software-security
 ---
 
-When the Log4Shell vulnerability ([CVE-2021-44228](https://nvd.nist.gov/vuln/detail/CVE-2021-44228)) was disclosed in December 2021, organizations around the world scrambled to answer a simple question: _does our software use Log4j?_ For most, the answer took days or weeks of manual investigation across thousands of applications. For the few that maintained [Software Bills of Materials](/what-is-sbom/), the answer took seconds.
+When the Log4Shell vulnerability ([CVE-2021-44228](https://insights.sbomify.com/CVE-2021-44228/)) was disclosed in December 2021, organizations around the world scrambled to answer a simple question: _does our software use Log4j?_ For most, the answer took days or weeks of manual investigation across thousands of applications. For the few that maintained [Software Bills of Materials](/what-is-sbom/), the answer took seconds.
 
 An **SBOM (Software Bill of Materials)** is a machine-readable inventory of every component in a piece of software – every library, framework, and transitive dependency, along with version numbers, suppliers, and relationships. Think of it as a nutritional label for software: it tells you exactly what is inside. And just as food labels transformed public health by making ingredients transparent, SBOMs are transforming software security by making the software supply chain visible.
 
