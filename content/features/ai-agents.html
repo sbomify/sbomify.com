@@ -107,10 +107,11 @@ keywords: [AI agent, AI agents product security, MCP server, Model Context Proto
                 <p class="sec-lede">sbomify serves a Model Context Protocol endpoint at <span class="mono">/mcp</span>. Point Claude Code, Cursor or any other MCP client at it, and the agent sees tools for your products, components, releases, artifacts, vulnerabilities, assessments, advisories and CRA assessments.</p>
                 <ul class="cra-points">
                     <li>{{< ph "key" >}}<span><b>Scoped by the token.</b> An agent is only shown the tools its token allows, and anything outside that scope is refused.</span></li>
+                    <li>{{< ph "sign-in" >}}<span><b>Or just sign in.</b> A client that speaks MCP OAuth, such as Claude Code, signs you in through the browser with no token to copy. A signed-in session reads what your role allows and writes nothing.</span></li>
                     <li>{{< ph "trash" >}}<span><b>Nothing to delete with.</b> No tool deletes anything, so &ldquo;delete our SBOMs&rdquo; has nothing to call.</span></li>
                     <li>{{< ph "stamp" >}}<span><b>Publishing stays with people.</b> Publishing advisories, changing visibility, approving submissions and signing declarations are never exposed to agents.</span></li>
                 </ul>
-                <p class="cra-small"><a href="/faq/how-do-i-create-an-api-token/">How to create a token and connect a client</a></p>
+                <p class="cra-small"><a href="/guides/mcp/">How to connect a client, with a token or by signing in</a></p>
             </div>
 
             <figure class="bundle tc-endpoints" data-reveal data-md-skip>

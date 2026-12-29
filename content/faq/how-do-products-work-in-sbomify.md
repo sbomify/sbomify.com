@@ -66,5 +66,6 @@ Products and their SBOMs can be shared publicly through your [Trust Center](/faq
 - [SBOM Hierarchy feature page](/features/sbom-hierarchy/)
 - [How do I upload an SBOM?](/faq/how-do-i-upload-an-sbom/) - add SBOMs to your components by hand
 - [How do I track compliance controls?](/faq/how-do-i-track-compliance-controls/) - the Compliance tab on each product
+- [How do I add custom metadata?](/faq/how-do-i-add-custom-metadata/) - your own key/value pairs on products and components
 - [Share and Collaborate](/share-and-collaborate/)
 - [Screenly case study](/case-studies/screenly/) - a real-world example of the hierarchy in production

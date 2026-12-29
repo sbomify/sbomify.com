@@ -98,7 +98,7 @@ sbomify treats a VEX document as a separate artifact attached to the same compon
 
 The suppressed findings leave the open list, and the latest version on the component lists its VEX. Nothing is deleted: set the status filter to **Closed by a decision** to see them, with the reason attached. When you upload a newer VEX for the same component, sbomify applies the newest one, so version 2 replaces version 1.
 
-You can also tick **Send for approval first** when uploading, so the VEX waits on the **Review** tab of the **Vulnerabilities** page and changes nothing until someone approves it.
+You can also tick **Send for approval first** when uploading, so the VEX waits on the **Review** tab of the **Vulnerabilities** page and changes nothing until someone approves it. Approving an uploaded VEX needs permission to publish artifacts: owners, admins and members have it, operators do not.
 
 ### Via the API
 
@@ -162,8 +162,10 @@ A VEX statement is a claim about a specific version of your product, and claims 
 
 sbomify checks for this on a schedule and tells you when your VEX has drifted away from reality:
 
-- **Stale statements.** Statements that no longer match the findings on your current release are surfaced rather than silently carried forward.
+- **Stale statements.** Statements that no longer match the findings on your current release are surfaced rather than silently carried forward. A suppression that only matched SBOMs you have since replaced shows as stale too.
 - **Uncovered High and Critical findings.** New findings at High or Critical severity with no VEX statement covering them are flagged, so the gap between "scanned" and "assessed" does not quietly widen between releases.
+
+Drift is checked against the SBOMs you act on: each component's newest SBOMs, plus the SBOMs your live releases ship. That is the same set the vulnerability pages show, so an old SBOM nobody ships no longer keeps a statement looking current.
 
 This runs without configuration. The point is that VEX becomes something you can rely on for audit and customer questions, instead of a document that was accurate on the day it was written.
 
@@ -173,9 +175,9 @@ A VEX is a security-relevant claim about your product. Sign it with the same mac
 
 ## What sbomify does with VEX
 
-- **Scanner suppression.** Findings covered by a `not_affected` or `false_positive` VEX statement are suppressed in your OSV and Dependency Track results, so the dashboard shows your triaged exposure instead of raw scanner noise. Uploading a new VEX re-applies it to existing scans automatically. An uploaded VEX applies to the component's SBOMs of the version it was written for (or to a release you pin it to), while in-app triage decisions apply across the whole component.
+- **Scanner suppression.** Findings covered by a `not_affected` or `false_positive` VEX statement are suppressed in your OSV and Dependency Track results, so the dashboard shows your triaged exposure instead of raw scanner noise, and they do not count toward the open vulnerability count. Uploading a new VEX re-applies it to existing scans automatically. An uploaded VEX applies to the component's SBOMs of the version it was written for (or to a release you pin it to), while in-app triage decisions apply across the whole component.
 - **Per-component listing.** The component detail page shows VEX artifacts alongside SBOMs, with distinct badges.
-- **Release-level VEX.** Each release exposes a merged VEX download, on both the internal release page and the public Trust Center release page, next to the release SBOM.
+- **Release-level VEX.** Each release exposes a merged VEX download, on both the internal release page and the public Trust Center release page, next to the release SBOM. Each statement in it keeps the product it came from.
 - **Trust Center exposure.** Customers downloading from your Trust Center see and can fetch the VEX with the same access controls as the SBOM, and the release vulnerability posture card reflects your VEX-applied status.
 - **Audit trail.** Every VEX upload is stored byte for byte as received and recorded the same way as an SBOM upload, with content hash, timestamp, and upload source.
 

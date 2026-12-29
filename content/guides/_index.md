@@ -81,6 +81,7 @@ Generation is also the right moment to [sign the SBOM](/faq/how-do-i-sign-an-sbo
 - [PlatformIO](/guides/platformio/) - Arduino, ESP32 and other microcontroller firmware
 - [Raspberry Pi](/guides/raspberry-pi/) - rpi-image-gen
 - [CI/CD Integration](/guides/ci-cd/) - Why SBOMs belong in your build pipeline
+- [AI Agents (MCP)](/guides/mcp/) - Query your workspace from Claude and other AI agents
 
 ## General Guides
 

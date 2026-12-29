@@ -78,6 +78,7 @@ Key features:
 - **Security advisories with CSAF 2.0**: publish advisories for people and machines
 - **security.txt**: an RFC 9116 contact file served from your Trust Center domain
 - **Compliance badges**: show which standards your products meet
+- **Compliance frameworks**: show the frameworks you track, such as SOC 2, in a compact list that opens one framework at a time, with its completed controls ([tracking controls](/faq/how-do-i-track-compliance-controls/))
 
 ## Getting started
 
