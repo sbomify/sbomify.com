@@ -75,11 +75,11 @@ Dependencies are the primary attack surface for most applications. Several high-
 
 ### Vulnerable Dependencies
 
-The [Log4Shell vulnerability](https://nvd.nist.gov/vuln/detail/CVE-2021-44228) ([CVE-2021-44228](/2025/12/18/cve-vulnerability-explained/)) in the Apache Log4j logging library affected millions of Java applications. Many organizations did not know they used Log4j because it was a transitive dependency – pulled in by frameworks and libraries they did depend on directly.
+The [Log4Shell vulnerability](https://insights.sbomify.com/CVE-2021-44228/) ([CVE-2021-44228](/2025/12/18/cve-vulnerability-explained/)) in the Apache Log4j logging library affected millions of Java applications. Many organizations did not know they used Log4j because it was a transitive dependency – pulled in by frameworks and libraries they did depend on directly.
 
 ### Compromised Dependencies
 
-The [XZ Utils backdoor](https://nvd.nist.gov/vuln/detail/CVE-2024-3094) demonstrated that attackers can spend years gaining trust in a legitimate open source project before inserting malicious code. When a dependency is compromised, every application that uses it is affected.
+The [XZ Utils backdoor](https://insights.sbomify.com/CVE-2024-3094/) demonstrated that attackers can spend years gaining trust in a legitimate open source project before inserting malicious code. When a dependency is compromised, every application that uses it is affected.
 
 ### Abandoned Dependencies
 

@@ -23,8 +23,8 @@ The brief summary: a severe PHP vulnerability demonstrated the necessity of unde
 
 **Two unauthenticated PHP remote code execution flaws, exploited prior to patching (21 October).** [CVE-2026-109618 and CVE-2026-109619](https://thephp.foundation/blog/2026/10/21/todays-php-security-release-and-how-were-strengthening-php-security/), colloquially termed PHP2Shell, both carry a CVSS score of 9.2:
 
-- **CVE-2026-109618:** memory corruption occurring when out-of-memory handling disrupts request initialisation.
-- **CVE-2026-109619:** a use-after-free incident where internal state leaks from one request to the subsequent one processed by the same worker.
+- **[CVE-2026-109618](https://insights.sbomify.com/CVE-2026-109618/):** memory corruption occurring when out-of-memory handling disrupts request initialisation.
+- **[CVE-2026-109619](https://insights.sbomify.com/CVE-2026-109619/):** a use-after-free incident where internal state leaks from one request to the subsequent one processed by the same worker.
 
 These affect PHP-FPM, mod_php, php-cgi, FrankenPHP and LiteSpeed. With mod_php, the attack triggers before any application logic executes. Remediations are available in [8.5.12, 8.4.27, 8.3.36 and 8.2.35](https://www.php.net/archive/2026.php). No upstream updates exist for 8.1 and older versions, though the PHP team issued minimal source backports covering 7.4 through 8.1.
 
@@ -38,18 +38,18 @@ The CVE identifiers were exposed one day prior to the scheduled release, prompti
 
 - **[LiteLLM 1.107.0](https://docs.litellm.ai/blog/security-incident-oct-21-2026) (21 October):** Stolen GitHub CLI OAuth tokens were utilised to bypass branch protection and redirect the release workflow to a lookalike repository. The outcome was signed, Trusted Publishing-backed artifacts on PyPI, Docker Hub and GHCR containing a credential stealer that re-initialises upon every Python start. PyPI was impacted for approximately 1h45m, and Docker's `latest` tag for roughly 2.5 hours. Pin to 1.106.2 and rotate your secrets. ([THN](https://thehackernews.com/2026/10/litellm-compromised-in-supply-chain.html))
 - **[tensorlake on npm](https://thehackernews.com/2026/10/tensorlake-npm-package-compromised-to.html) (8 October):** Version 0.5.144 distributed a Shai-Hulud worm variant via a hijacked maintainer identity, again with valid provenance.
-- **[Rank Math SEO PRO 3.0.123](https://www.securityweek.com/rank-math-pro-wordpress-plugin-compromised-in-supply-chain-attack/) (15–16 October):** The WordPress plugin was trojanised at the vendor for approximately 11 hours (CVE-2026-111862).
+- **[Rank Math SEO PRO 3.0.123](https://www.securityweek.com/rank-math-pro-wordpress-plugin-compromised-in-supply-chain-attack/) (15–16 October):** The WordPress plugin was trojanised at the vendor for approximately 11 hours ([CVE-2026-111862](https://insights.sbomify.com/CVE-2026-111862/)).
 - **[OVHcloud CLI](https://thehackernews.com/2026/10/hackers-hijack-five-ovhcloud-cli.html) (19 October):** Archives on five _existing_ releases were replaced with a secret stealer for 94 minutes.
 
 The shared lesson is that provenance indicates which pipeline constructed an artifact, not whether it should be trusted. Version numbers alone proved insufficient: the OVHcloud and Rank Math incidents require hashes or download timestamps to determine "were we hit?". SBOMs recording digests, rather than just versions, justify their existence here.
 
 **Eight eMudhra intermediate CA keys compromised (17–21 October).** Six TLS intermediates and two code-signing certificates featured [trivially recoverable keys](https://thehackernews.com/2026/10/eight-emudhra-ca-keys-compromised.html). Mozilla enforced blocks via OneCRL. Go, Node.js, Python's `certifi` and Perl's `Mozilla::CA` all distributed emergency trust-store patches. Each runtime environment and numerous utilities maintain their _own_ instance of the CA bundle, meaning only a full component inventory can locate them all.
 
-**Node.js Brotli RCE (21 October).** The [October security release](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases) addresses 10 CVEs, with the most severe being an out-of-bounds write in Node's _bundled_ Brotli decoder (CVE-2026-111497). Scanners limited to OS packages overlook vendored libraries like this; runtime and container SBOMs detect them.
+**Node.js Brotli RCE (21 October).** The [October security release](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases) addresses 10 CVEs, with the most severe being an out-of-bounds write in Node's _bundled_ Brotli decoder ([CVE-2026-111497](https://insights.sbomify.com/CVE-2026-111497/)). Scanners limited to OS packages overlook vendored libraries like this; runtime and container SBOMs detect them.
 
 **CI/CD under attack.** The [GhostAction campaign](https://thehackernews.com/2026/10/ghostaction-compromises-about-1900.html) used stolen tokens to push secret-extracting GitHub Actions workflows into repositories. Estimates vary from roughly 380 active targets to more than 30,000. Distinctly, GitHub [strengthened npm trusted publishing](https://thehackernews.com/2026/10/github-tightens-npm-publishing-after.html) following the "SlugFest" disclosure, revealing that trust depended on repository names and exposed over 1,500 packages. Bruce Schneier [published on 24 September](https://www.schneier.com/blog/archives/2026/09/malicious-npm-packages-that-evade-defenses.html) regarding npm packages designed to bypass install-time protections, and the rest of the month bore him out.
 
-**Also worth patching:** two CVSS 10 RCEs within GitLab's regex compiler ([CVE-2026-110264](https://www.bleepingcomputer.com/news/security/gitlab-warns-of-new-max-severity-code-execution-vulnerability/) and CVE-2026-97229). CISA also incorporated longstanding open-source CVEs into KEV (Apache Struts CVE-2016-3081, BIND CVE-2015-5477), underscoring the longevity of legacy components.
+**Also worth patching:** two CVSS 10 RCEs within GitLab's regex compiler ([CVE-2026-110264](https://www.bleepingcomputer.com/news/security/gitlab-warns-of-new-max-severity-code-execution-vulnerability/) and [CVE-2026-97229](https://insights.sbomify.com/CVE-2026-97229/)). CISA also incorporated longstanding open-source CVEs into KEV (Apache Struts [CVE-2016-3081](https://insights.sbomify.com/CVE-2016-3081/), BIND [CVE-2015-5477](https://insights.sbomify.com/CVE-2015-5477/)), underscoring the longevity of legacy components.
 
 ## CRA: the national enforcement layer arrives
 

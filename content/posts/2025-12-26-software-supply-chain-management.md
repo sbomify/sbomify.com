@@ -58,11 +58,11 @@ Attackers compromised the build system of SolarWinds' Orion IT monitoring platfo
 
 ### Log4Shell (2021)
 
-[CVE-2021-44228](https://nvd.nist.gov/vuln/detail/CVE-2021-44228), known as Log4Shell, was a critical remote code execution vulnerability in Apache Log4j, a ubiquitous Java logging library. The vulnerability affected millions of applications worldwide. Organizations without component inventories struggled for weeks to determine whether they were affected. This incident became the single most cited argument for SBOM adoption: organizations with SBOMs could identify affected systems in minutes.
+[CVE-2021-44228](https://insights.sbomify.com/CVE-2021-44228/), known as Log4Shell, was a critical remote code execution vulnerability in Apache Log4j, a ubiquitous Java logging library. The vulnerability affected millions of applications worldwide. Organizations without component inventories struggled for weeks to determine whether they were affected. This incident became the single most cited argument for SBOM adoption: organizations with SBOMs could identify affected systems in minutes.
 
 ### XZ Utils Backdoor (2024)
 
-[CVE-2024-3094](https://nvd.nist.gov/vuln/detail/CVE-2024-3094) revealed a deliberately planted backdoor in the XZ Utils compression library, a component present in virtually every Linux distribution. A malicious contributor spent years building trust in the project before inserting the backdoor. This attack showed that supply chain risks include not just accidental vulnerabilities but intentional sabotage through social engineering of open source maintainers.
+[CVE-2024-3094](https://insights.sbomify.com/CVE-2024-3094/) revealed a deliberately planted backdoor in the XZ Utils compression library, a component present in virtually every Linux distribution. A malicious contributor spent years building trust in the project before inserting the backdoor. This attack showed that supply chain risks include not just accidental vulnerabilities but intentional sabotage through social engineering of open source maintainers.
 
 ### Common Attack Vectors
 

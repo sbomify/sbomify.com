@@ -25,7 +25,7 @@ date: 2024-04-25
 slug: openssf-and-openssf-scorecards-bolstering-open-source-security
 ---
 
-After the [Log4Shell vulnerability](https://nvd.nist.gov/vuln/detail/CVE-2021-44228) exposed how a single widely-used open source library could affect hundreds of thousands of organizations, the technology industry confronted an uncomfortable question: who is responsible for securing the open source software that underpins the modern internet? The answer, increasingly, is everyone – and the **[Open Source Security Foundation (OpenSSF)](https://openssf.org/)** is the organization coordinating that effort.
+After the [Log4Shell vulnerability](https://insights.sbomify.com/CVE-2021-44228/) exposed how a single widely-used open source library could affect hundreds of thousands of organizations, the technology industry confronted an uncomfortable question: who is responsible for securing the open source software that underpins the modern internet? The answer, increasingly, is everyone – and the **[Open Source Security Foundation (OpenSSF)](https://openssf.org/)** is the organization coordinating that effort.
 
 OpenSSF is a cross-industry initiative under the Linux Foundation that brings together developers, security professionals, and organizations to improve the security of open source software. Formed in 2020 by merging the Core Infrastructure Initiative (CII) and the Open Source Security Coalition, OpenSSF includes members like Google, Microsoft, Amazon, Intel, IBM, and dozens of other companies that depend on open source and have a shared interest in securing it.
 

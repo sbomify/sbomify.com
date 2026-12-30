@@ -121,7 +121,7 @@ While SCA focuses on vulnerability detection and license compliance, SBOMs serve
 
 - **Regulatory compliance.** Frameworks like [Executive Order 14028](/compliance/eo-14028/), the [EU Cyber Resilience Act](/compliance/eu-cra/), and [FDA medical device guidance](/compliance/fda-medical-device/) require SBOMs as a compliance artifact – not just SCA scan results.
 - **Supply chain transparency.** SBOMs document the provenance and composition of software for consumers, auditors, and regulators.
-- **Incident response.** When a vulnerability like [Log4Shell](https://nvd.nist.gov/vuln/detail/CVE-2021-44228) is disclosed, SBOMs allow you to immediately identify affected products without re-running scans.
+- **Incident response.** When a vulnerability like [Log4Shell](https://insights.sbomify.com/CVE-2021-44228/) is disclosed, SBOMs allow you to immediately identify affected products without re-running scans.
 
 For organizations building a security program, SCA tools are the engine and SBOMs are the artifact. Use SCA to scan and detect; use SBOMs to document, share, and continuously monitor.
 
