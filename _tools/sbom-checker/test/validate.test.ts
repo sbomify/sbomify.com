@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
@@ -154,16 +154,27 @@ describe("schema validation", () => {
     expect(v.issues[0]!.message).toStartWith('Value must be one of: "0BSD"');
   });
 
-  test("sixteen times as many errors do not take the square of that", async () => {
-    const time = async (n: number) => {
-      const sbom = badLicences(n);
-      const start = performance.now();
-      await validateSchema(sbom);
-      return performance.now() - start;
-    };
-    await time(1000); // compiles the validator
-    const small = Math.min(await time(1000), await time(1000), await time(1000));
-    expect(await time(16_000)).toBeLessThan(50 * small);
+  test("does not go through the other errors again for each error", async () => {
+    let steps = 0;
+    const { concat } = Array.prototype;
+    const { startsWith } = String.prototype;
+    const spies = [
+      spyOn(Array.prototype, "concat").mockImplementation(function (this: unknown[], ...more: unknown[]) {
+        steps += this.length;
+        return concat.apply(this, more);
+      }),
+      spyOn(String.prototype, "startsWith").mockImplementation(function (this: string, ...search: [string, number?]) {
+        steps++;
+        return startsWith.apply(this, search);
+      }),
+    ];
+    try {
+      const v = await validateSchema(badLicences(400));
+      if (v.status !== "invalid") throw new Error(v.status);
+      expect(steps).toBeLessThan(10 * v.totalIssues);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
   });
 
   test("an error in item 10 does not explain one in item 1", async () => {
