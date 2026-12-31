@@ -17,6 +17,7 @@ import {
   iterSpdx3ExternalIdentifiers,
   resolveSpdx3Agent,
   spdx3Refs,
+  spdx3RelationshipsByFrom,
   type Spdx3ElementMap,
   type Spdx3LicenseMap,
 } from "./spdx3-helpers";
@@ -1090,6 +1091,8 @@ export function validateSpdx3(data: JsonObject): Finding[] {
   const licenses: Spdx3LicenseMap = extractSpdx3Licenses(data);
   const files = elements.filter(e => ["software_File", "File"].includes(lastSegment(String(e.type), "/")));
   const relatedFilesOf = spdx3FileIndex(relationships, files);
+  const relationshipsByFrom = spdx3RelationshipsByFrom(relationships);
+  const describedElsewhere = new Set(elements.filter(e => e.type === "ExternalMap" && validUri(e.locationHint)).map(e => e.externalSpdxId));
 
   const sbomCreator = spdx3SbomCreator(creationInfo, agents);
   findings.push(
@@ -1138,8 +1141,7 @@ export function validateSpdx3(data: JsonObject): Finding[] {
 
     const pkgId = pyGet(pkg, "spdxId", pyGet(pkg, "@id", ""));
     const relatedFiles = relatedFilesOf(pkgId);
-    const external = elements.some(e => e.type === "ExternalMap" && e.externalSpdxId === pkgId && validUri(e.locationHint));
-    if (external) { referenced.push(pkgName); return; }
+    if (describedElsewhere.has(pkgId as string)) { referenced.push(pkgName); return; }
     if (relatedFiles.length === 0) {
       uncertain.push(pkgName);
     } else {
@@ -1167,14 +1169,14 @@ export function validateSpdx3(data: JsonObject): Finding[] {
       if (miss.structured) structured.push(pkgName);
     }
 
-    if (!validLicense(getSpdx3PackageLicense(pkg, relationships, licenses, "hasConcludedLicense"))) {
+    if (!validLicense(getSpdx3PackageLicense(pkg, relationshipsByFrom, licenses, "hasConcludedLicense"))) {
       licence.push(pkgName);
-      if (relationships.some(r => r.from === pkgId && r.relationshipType === "hasConcludedLicense")) invalidDistribution.add(pkgName);
+      if (relationshipsByFrom.get(pkgId)?.some(r => r.relationshipType === "hasConcludedLicense")) invalidDistribution.add(pkgName);
     }
     if (!getSpdx3PackageFields(pkg).hasUniqueId) identifier.push(pkgName);
     if (!spdx3HasSourceCodeUri(pkg)) sourceCode.push(pkgName);
     if (!validUri(pyGet(pkg, "software_downloadLocation"))) deployable.push(pkgName);
-    if (getSpdx3PackageLicense(pkg, relationships, licenses, "hasDeclaredLicense") === null) original.push(pkgName);
+    if (getSpdx3PackageLicense(pkg, relationshipsByFrom, licenses, "hasDeclaredLicense") === null) original.push(pkgName);
   });
 
   findings.push(listFinding("component_name", name, "Add name field to all software_Package elements."));

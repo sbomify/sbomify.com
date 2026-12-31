@@ -38,6 +38,8 @@ export type Spdx3Key = string | number | boolean;
 export type Spdx3ElementMap = Map<Spdx3Key, JsonObject>;
 /** spdxId → licensing element. */
 export type Spdx3LicenseMap = Map<string, JsonObject>;
+/** `from` → the relationships that start there, in document order. */
+export type Spdx3RelationshipMap = ReadonlyMap<unknown, readonly JsonObject[]>;
 
 /** The literal "SpdxOrganization" in Agent position: the SPDX organisation itself. */
 export const SPDX_ORGANIZATION_AGENT: Readonly<JsonObject> = Object.freeze({ type: "Organization", name: "SPDX" });
@@ -206,6 +208,17 @@ export function extractSpdx3Elements(data: unknown): Spdx3Elements {
     if (isObject(rootCi)) creationInfo = rootCi;
   }
   return [creationInfo, packages, relationships, agents, tools];
+}
+
+/** Read once per document: a large graph has far too many relationships to look through for every package. */
+export function spdx3RelationshipsByFrom(relationships: readonly JsonObject[]): Spdx3RelationshipMap {
+  const byFrom = new Map<unknown, JsonObject[]>();
+  for (const rel of relationships) {
+    const known = byFrom.get(rel.from);
+    if (known) known.push(rel);
+    else byFrom.set(rel.from, [rel]);
+  }
+  return byFrom;
 }
 
 export interface Spdx3CreationInfoFields {
@@ -537,16 +550,15 @@ export function resolveCompoundLicense(
  */
 export function getSpdx3PackageLicense(
   pkg: unknown,
-  relationships: readonly unknown[],
+  relationships: Spdx3RelationshipMap,
   licenses: ReadonlyMap<string, JsonObject>,
   relationshipType: string,
 ): string | null {
   const ownId = pyGet(pkg, "spdxId");
   const pkgId = truthy(ownId) ? ownId : pyGet(pkg, "@id");
   if (typeof pkgId !== "string" || !pkgId) return null;
-  for (const rel of relationships) {
-    if (!isObject(rel)) continue;
-    if (pyGet(rel, "from") !== pkgId || pyGet(rel, "relationshipType") !== relationshipType) continue;
+  for (const rel of relationships.get(pkgId) ?? []) {
+    if (pyGet(rel, "relationshipType") !== relationshipType) continue;
     let targets = pyGet(rel, "to", []);
     if (typeof targets === "string" || isObject(targets)) targets = [targets];
     if (!Array.isArray(targets)) continue;

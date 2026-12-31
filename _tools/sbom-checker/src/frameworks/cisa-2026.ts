@@ -31,6 +31,7 @@ import {
   isSpdx3,
   iterSpdx3ExternalIdentifiers,
   spdx3Refs,
+  spdx3RelationshipsByFrom,
 } from "./spdx3-helpers";
 
 // ---------------------------------------------------------------------------
@@ -912,13 +913,13 @@ function spdx3HasDocumentIdentity(data: JsonObject): boolean {
 export function spdx3HasGenerationContext(data: JsonObject): boolean {
   const elements = graphElements(data);
   if (!Array.isArray(elements)) return false;
+  const documentIds = new Set(elements.filter(n => ["SpdxDocument", "software_Sbom", "Sbom"].includes(elementType(n))).map(n => n.spdxId));
   for (const element of elements) {
     if (!isObject(element)) continue;
     const type = elementType(element);
     if (["SpdxDocument", "CreationInfo"].includes(type) && statesGenerationContext(text(element.comment))) return true;
     if (type === "Annotation") {
       const subjects = spdx3Refs(element.subject);
-      const documentIds = new Set(spdx3Nodes(data).filter(n => ["SpdxDocument", "software_Sbom", "Sbom"].includes(elementType(n))).map(n => n.spdxId));
       if (subjects.some(ref => documentIds.has(ref as string)) && statesGenerationContext(text(element.statement) || text(element.comment))) return true;
     }
     if (type !== "software_Sbom" && type !== "Sbom") continue;
@@ -1027,12 +1028,13 @@ function validateSpdx3(data: JsonObject): Finding[] {
 
   // Packages whose licence relationship resolves to a licensing element.
   const licences = extractSpdx3Licenses(data);
+  const relationshipsByFrom = spdx3RelationshipsByFrom(relationships);
   const licenceSubjects = new Set<string>();
   for (const pkg of packages) {
     const id = spdx3PackageId(pkg);
     if (!id) continue;
     for (const kind of ["hasDeclaredLicense", "hasConcludedLicense"]) {
-      const resolved = getSpdx3PackageLicense(pkg, relationships, licences, kind);
+      const resolved = getSpdx3PackageLicense(pkg, relationshipsByFrom, licences, kind);
       if (resolved !== null && resolved !== undefined && !isUnknown(resolved)) {
         licenceSubjects.add(id);
         break;
@@ -1058,7 +1060,7 @@ function validateSpdx3(data: JsonObject): Finding[] {
     );
     recordAlgorithm(tallies.component_hash_algorithm, name, hashes, "algorithm");
     const unknownLicense = ["hasDeclaredLicense", "hasConcludedLicense"].some(kind =>
-      isUnknown(getSpdx3PackageLicense(pkg, relationships, licences, kind)));
+      isUnknown(getSpdx3PackageLicense(pkg, relationshipsByFrom, licences, kind)));
     tallies.component_license.note(name, licenceSubjects.has(packageId), unknownLicense);
   });
 

@@ -23,8 +23,10 @@ import {
   resolveSpdx3LicenseExpression,
   spdx3PackagePurl,
   spdx3Refs,
+  spdx3RelationshipsByFrom,
   type Spdx3ElementMap,
 } from "../src/frameworks/spdx3-helpers";
+import { FRAMEWORKS } from "../src/frameworks";
 import { cisa2025 } from "../src/frameworks/cisa-2025";
 import { run } from "./helpers";
 
@@ -542,7 +544,7 @@ describe("TestPackageLicense", () => {
       { type: "Relationship", relationshipType: "hasDeclaredLicense", from: "urn:acme:pkg1", to: ["urn:acme:lic1"] },
     ];
     const licenses = extractSpdx3Licenses(graph(EXPRESSION));
-    expect(getSpdx3PackageLicense(pkg, relationships, licenses, "hasDeclaredLicense")).toBe("Apache-2.0 OR MIT");
+    expect(getSpdx3PackageLicense(pkg, spdx3RelationshipsByFrom(relationships), licenses, "hasDeclaredLicense")).toBe("Apache-2.0 OR MIT");
   });
 
   test("relationship to nothing resolvable yields null", () => {
@@ -550,7 +552,7 @@ describe("TestPackageLicense", () => {
     const relationships = [
       { type: "Relationship", relationshipType: "hasConcludedLicense", from: "urn:acme:pkg1", to: ["urn:acme:missing"] },
     ];
-    expect(getSpdx3PackageLicense(pkg, relationships, new Map(), "hasConcludedLicense")).toBeNull();
+    expect(getSpdx3PackageLicense(pkg, spdx3RelationshipsByFrom(relationships), new Map(), "hasConcludedLicense")).toBeNull();
   });
 });
 
@@ -640,14 +642,47 @@ describe("TestThePackageIdIsReadHonestly", () => {
   ]);
 
   test("an id given only as @id resolves", () => {
-    expect(getSpdx3PackageLicense({ "@id": "urn:pkg" }, rels, lics, "hasDeclaredLicense")).toBe("MIT");
+    expect(getSpdx3PackageLicense({ "@id": "urn:pkg" }, spdx3RelationshipsByFrom(rels), lics, "hasDeclaredLicense")).toBe("MIT");
   });
 
   test("a null spdxId falls back to @id", () => {
-    expect(getSpdx3PackageLicense({ spdxId: null, "@id": "urn:pkg" }, rels, lics, "hasDeclaredLicense")).toBe("MIT");
+    expect(getSpdx3PackageLicense({ spdxId: null, "@id": "urn:pkg" }, spdx3RelationshipsByFrom(rels), lics, "hasDeclaredLicense")).toBe("MIT");
   });
 
   test("an id that is not a string resolves to nothing", () => {
-    expect(getSpdx3PackageLicense({ spdxId: { nested: "urn:pkg" } }, rels, lics, "hasDeclaredLicense")).toBeNull();
+    expect(getSpdx3PackageLicense({ spdxId: { nested: "urn:pkg" } }, spdx3RelationshipsByFrom(rels), lics, "hasDeclaredLicense")).toBeNull();
   });
+});
+
+describe("large graphs", () => {
+  /** A graph with n packages and 5n relationships, that counts how often a check reads `key` of its elements. */
+  function countingGraph(n: number, key: string): { document: JsonObject; reads: () => number } {
+    let count = 0;
+    const elements: JsonObject[] = [{ type: "SpdxDocument", spdxId: "urn:doc" }];
+    for (let i = 0; i < n; i++) {
+      elements.push({ type: "software_Package", spdxId: `urn:p${i}`, name: `p${i}` });
+      elements.push({ type: "Annotation", spdxId: `urn:a${i}`, subject: `urn:p${i}`, statement: "reviewed" });
+      for (let r = 0; r < 5; r++) {
+        elements.push({ type: "Relationship", spdxId: `urn:r${i}-${r}`, from: `urn:p${i}`, to: [`urn:p${(i + r + 1) % n}`], relationshipType: "contains" });
+      }
+    }
+    for (const element of elements) {
+      const value = element[key];
+      if (value !== undefined) Object.defineProperty(element, key, { enumerable: true, get: () => (count++, value) });
+    }
+    return { document: graph(...elements), reads: () => count };
+  }
+
+  for (const framework of FRAMEWORKS) {
+    for (const key of ["type", "from"]) {
+      test(`${framework.id} reads ${key} about twice as often in a graph twice the size`, () => {
+        const [small, large] = [50, 100].map((n) => {
+          const { document, reads } = countingGraph(n, key);
+          run(framework, document);
+          return reads();
+        });
+        expect(large).toBeLessThan(3 * small!);
+      });
+    }
+  }
 });
