@@ -173,6 +173,57 @@ describe('schema-valid standards regressions', () => {
     await valid(d);
     expect(check(d, 'bsi-tr03183:filename').status).toBe('warning');
   });
+  // Components beside the primary one. Without a hash or a BSI property, the scope of one is unknown.
+  const library = (name: string, extra: Doc = {}): Doc => ({ type: 'library', name, version: '1', 'bom-ref': `${name}-${JSON.stringify(extra).length}`, ...extra });
+  const hashes = (alg: string) => [{ alg, content: 'a'.repeat(alg === 'SHA-512' ? 128 : 64) }];
+  const libraries = (count: number, extra: Doc = {}) => Array.from({ length: count }, (_, i) => library(`lib-${i}`, extra));
+  const withComponents = async (components: Doc[]) => {
+    const d = cdx();
+    for (const key of ['hashes', 'properties', 'externalReferences']) delete d.metadata.component[key];
+    Object.assign(d, { components, dependencies: [], compositions: [] });
+    await valid(d);
+    return d;
+  };
+  test('F10 a component of unknown scope does not soften the failure of the others', async () => {
+    const f = check(await withComponents(libraries(100, { hashes: hashes('SHA-256') })), 'bsi-tr03183:hash-value');
+    expect(f).toMatchObject({ status: 'fail', affectedCount: 101 });
+    expect(f.affected![0]).toBe('lib-0');
+    expect(f.description).toContain('No hash found for 1 component. Required SHA-512 hash missing for 100 components.');
+    expect(f.description).not.toContain('Reduced description scope');
+  });
+  test('F10 the failing components are listed before those of unknown scope, wherever they are', async () => {
+    const f = check(await withComponents([...libraries(30), library('described', { hashes: hashes('SHA-512') })]), 'bsi-tr03183:filename');
+    expect(f).toMatchObject({ status: 'fail', affectedCount: 32 });
+    expect(f.affected![0]).toBe('described');
+  });
+  test('F10 scope belongs to a component, not to its name', async () => {
+    const d = await withComponents([library('twice'), library('twice', { hashes: hashes('SHA-512') })]);
+    expect(check(d, 'bsi-tr03183:filename').status).toBe('fail');
+  });
+  test('F10 only components of unknown scope still warn', async () => {
+    const d = await withComponents(libraries(3));
+    for (const field of ['filename', 'hash-value', 'executable-property', 'archive-property', 'structured-property', 'distribution-licences'])
+      expect(check(d, `bsi-tr03183:${field}`).status).toBe('warning');
+  });
+  test('F10 a hash on the distribution reference describes the component', async () => {
+    const on = (alg: string) => ({ externalReferences: [{ type: 'distribution', url: 'https://example.test/lib.tar', hashes: hashes(alg) }] });
+    const d = await withComponents(libraries(2, on('SHA-512')));
+    d.metadata.component.externalReferences = on('SHA-512').externalReferences;
+    await valid(d);
+    expect(check(d, 'bsi-tr03183:hash-value').status).toBe('pass');
+    expect(check(await withComponents(libraries(2, on('SHA-256'))), 'bsi-tr03183:hash-value').status).toBe('fail');
+  });
+  test('F10 a wrong SPDX 3 licence fails after many packages that state none', async () => {
+    const d = graph();
+    const nodes: Doc[] = d['@graph'];
+    nodes.find(n => n.type === 'simplelicensing_LicenseExpression')!.simplelicensing_licenseExpression = 'not a licence';
+    const pkg = nodes.find(n => n.type === 'software_Package')!;
+    nodes.unshift(...Array.from({ length: 30 }, (_, i) => ({ ...pkg, spdxId: `urn:acme:other${i}`, name: `other-${i}` })));
+    await valid(d);
+    const f = check(d, 'bsi-tr03183:distribution-licences');
+    expect(f).toMatchObject({ status: 'fail', affectedCount: 31 });
+    expect(f.affected![0]).toBe('my-app');
+  });
   test('F11 signing is a BSI recommendation, not a mandatory conformance field', () => {
     const f = check(cdx(), 'bsi-tr03183:attestation-check');
     expect(f.status).toBe('warning');
