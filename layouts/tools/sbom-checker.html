@@ -38,7 +38,8 @@
   </header>
 
   <section class="wrap pb-12 lg:pb-16">
-    <div id="sbom-checker" class="checker" data-kind="{{ $kind }}"{{ with $build }} data-worker="{{ .worker }}"{{ end }}>
+    {{/* ph-no-capture: PostHog leaves this element out of autocapture and recordings. It shows the visitor's document. */}}
+    <div id="sbom-checker" class="checker ph-no-capture" data-kind="{{ $kind }}"{{ with $build }} data-worker="{{ .worker }}"{{ end }}>
       <form class="checker-drop" data-checker-form data-checker-drop>
         <label for="checker-file" class="checker-drop-label">
           <span class="checker-drop-icon">{{ partial "ph.html" (dict "name" "file-arrow-up" "weight" "duotone") }}</span>

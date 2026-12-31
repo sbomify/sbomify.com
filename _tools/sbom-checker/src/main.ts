@@ -562,10 +562,8 @@ function downloadButton(a: Extract<Analysis, { ok: true }>): HTMLElement {
     };
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const link = h("a", { href: url, download: `${a.name.replace(/\.json$/i, "")}.${kind}-check.json` });
-    document.body.append(link);
-    link.click();
-    link.remove();
+    // Not added to the page: site-wide click tracking would see the file name.
+    h("a", { href: url, download: `${a.name.replace(/\.json$/i, "")}.${kind}-check.json` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   return btn;
