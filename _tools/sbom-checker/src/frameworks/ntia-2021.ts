@@ -236,7 +236,7 @@ function validateCycloneDx(data: JsonObject): Finding[] {
     finding(
       "dependency_relationship",
       hasDependencies ? "pass" : "fail",
-      hasDependencies ? null : "No dependencies section found",
+      hasDependencies ? null : asList(data.dependencies).length ? "The dependencies section does not cover every component" : "No dependencies section found",
       "Add dependencies section with dependency relationships.",
     ),
     finding(

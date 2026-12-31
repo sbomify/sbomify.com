@@ -210,7 +210,10 @@ export function dependencyCoverage(
   let edges = 0;
   if (format === 'cyclonedx') {
     for (const dep of asObjectList(data.dependencies)) {
-      if (typeof dep.ref !== 'string' || !Array.isArray(dep.dependsOn)) continue;
+      if (typeof dep.ref !== 'string') continue;
+      // An entry with nothing but its ref is how CycloneDX declares a component without dependencies.
+      if (dep.dependsOn === undefined) covered.add(dep.ref);
+      if (!Array.isArray(dep.dependsOn)) continue;
       const targets = dep.dependsOn.filter((v): v is string => typeof v === 'string');
       if (targets.length !== dep.dependsOn.length) return false;
       covered.add(dep.ref);

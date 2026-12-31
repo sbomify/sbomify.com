@@ -135,6 +135,30 @@ describe('schema-valid standards regressions', () => {
       for (const id of deps.slice(0, 3)) expect(check(s, id).status).toBe('fail');
     }
   });
+  test('F07 an entry with only its ref declares a component without dependencies', async () => {
+    const d = cdx();
+    for (const n of d.dependencies) if (!n.dependsOn.length) delete n.dependsOn;
+    expect(d.dependencies.some((n: Doc) => !('dependsOn' in n))).toBe(true);
+    await valid(d);
+    for (const id of deps) expect(check(d, id).status).toBe(check(cdx(), id).status);
+    expect(deps.slice(0, 3).map(id => check(d, id).status)).toEqual(['pass', 'pass', 'pass']);
+    // It adds nothing to an entry that names dependencies, and takes nothing from it.
+    d.dependencies.push({ ref: d.metadata.component['bom-ref'] });
+    for (const id of deps.slice(0, 3)) expect(check(d, id).status).toBe('pass');
+    // A component that no other depends on is still an orphan.
+    d.components.push({ type: 'library', name: 'orphan', version: '1', 'bom-ref': 'orphan' });
+    d.dependencies.push({ ref: 'orphan' });
+    await valid(d);
+    for (const id of deps) expect(check(d, id).status).toBe('fail');
+    expect(check(d, 'ntia-2021:dependency-relationship').description).toContain('does not cover every component');
+  });
+  test('F07 a dependency list of the wrong type is not an empty one', () => {
+    for (const dependsOn of [null, 'lib', {}, 0]) {
+      const d = cdx();
+      for (const n of d.dependencies) if (!n.dependsOn.length) n.dependsOn = dependsOn;
+      for (const id of deps) expect(check(d, id).status).toBe('fail');
+    }
+  });
   test('F09 BSI purpose absence with interpretation comment encodes negative flags', async () => {
     const d = graph(),
       ci = d['@graph'].find((n: Doc) => n.type === 'CreationInfo'),
