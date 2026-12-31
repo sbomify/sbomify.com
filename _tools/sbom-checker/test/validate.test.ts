@@ -1,11 +1,11 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { analyse } from "../src/analyse";
 import { detect, parseSbom } from "../src/detect";
-import type { Json } from "../src/types";
-import { describePath, validateSchema } from "../src/validate";
+import type { DetectedSbom, Json, JsonObject } from "../src/types";
+import { describePath, MAX_ISSUES, validateSchema } from "../src/validate";
 
 const samples = join(import.meta.dir, "fixtures", "samples");
 const read = (f: string) => {
@@ -85,6 +85,117 @@ describe("schema validation", () => {
     const messages = v.issues.map((i) => `${i.location}: ${i.message}`);
     expect(messages).toContainEqual(expect.stringContaining('metadata → timestamp: Value is not a valid date-time'));
     expect(messages).toContainEqual(expect.stringContaining('Property "bogus" is not allowed'));
+  });
+
+  const cdx = (rest: JsonObject) => detect({ bomFormat: "CycloneDX", specVersion: "1.6", version: 1, ...rest });
+  const component = (name: string, rest: JsonObject = {}): JsonObject => ({ type: "library", name, version: "1", ...rest });
+  const issues = async (sbom: DetectedSbom) => {
+    const v = await validateSchema(sbom);
+    return v.status === "invalid" ? v.issues.map((i) => `${i.path}: ${i.message}`) : v.status;
+  };
+
+  test("reports a repeated item at its list, whatever the order of its keys", async () => {
+    const reordered = { version: "1", name: "a", type: "library" };
+    expect(await issues(cdx({ components: [component("a"), component("b"), reordered, component("c")] }))).toEqual([
+      "/components: Items must be unique (items 0 and 2 are identical).",
+    ]);
+    const inner = component("outer", { components: [component("b"), component("a"), component("a")] });
+    expect(await issues(cdx({ components: [inner] }))).toEqual([
+      "/components/0/components: Items must be unique (items 1 and 2 are identical).",
+    ]);
+    const dependencies: JsonObject[] = [{ ref: "a", dependsOn: ["b", "c", "b"] }, { ref: "b" }, { ref: "b" }];
+    expect(await issues(cdx({ dependencies }))).toEqual([
+      "/dependencies/0/dependsOn: Items must be unique (items 0 and 2 are identical).",
+      "/dependencies: Items must be unique (items 1 and 2 are identical).",
+    ]);
+  });
+
+  test("items that differ only far below the surface are not repeats", async () => {
+    const nested = (leaf: string) => ["d", "c", "b", "a"].reduce((inner, name) => component(name, { components: [inner] }), component(leaf));
+    expect(await issues(cdx({ components: [nested("x"), nested("y")] }))).toBe("valid");
+    expect(await issues(cdx({ components: [nested("x"), nested("y"), nested("x")] }))).toEqual([
+      "/components: Items must be unique (items 0 and 2 are identical).",
+    ]);
+  });
+
+  test("reads twice as many components about twice as often", async () => {
+    const reads = async (n: number) => {
+      let count = 0;
+      const components = Array.from({ length: n }, (_, i) =>
+        Object.defineProperty(component(`c${i}`), "version", { enumerable: true, get: () => (count++, String(i)) }));
+      expect(await issues(cdx({ components }))).toBe("valid");
+      return count;
+    };
+    expect(await reads(400)).toBeLessThan(3 * (await reads(200)));
+  });
+
+  test("a deeply nested document is not written out again for every level", async () => {
+    const reads = async (depth: number) => {
+      let count = 0;
+      const counted = (name: string, rest: JsonObject = {}) =>
+        Object.defineProperty(component(name, rest), "version", { enumerable: true, get: () => (count++, "1") });
+      let inner = counted("leaf");
+      for (let i = 0; i < depth; i++) inner = counted(`n${i}`, { components: [counted(`side${i}`), inner] });
+      expect(await issues(cdx({ components: [inner] }))).toBe("valid");
+      return count;
+    };
+    expect(await reads(200)).toBeLessThan(3 * (await reads(100)));
+  });
+
+  const badLicences = (n: number) =>
+    cdx({ components: Array.from({ length: n }, (_, i) => component(`c${i}`, { licenses: [{ license: { id: "Not a licence" } }] })) });
+
+  test("counts every error and shows the first ones", async () => {
+    const v = await validateSchema(badLicences(200));
+    if (v.status !== "invalid") throw new Error(v.status);
+    expect(v.totalIssues).toBe(3 * 200);
+    expect(v.issues).toHaveLength(MAX_ISSUES);
+    expect(v.issues[0]).toMatchObject({ path: "/components/0/licenses/0/license/id", location: 'components[0] "c0" → licenses[0] → license → id' });
+    expect(v.issues[0]!.message).toStartWith('Value must be one of: "0BSD"');
+  });
+
+  test("does not go through the other errors again for each error", async () => {
+    let steps = 0;
+    let written = 0;
+    const { concat } = Array.prototype;
+    const { startsWith } = String.prototype;
+    const { stringify } = JSON;
+    const spies = [
+      spyOn(Array.prototype, "concat").mockImplementation(function (this: unknown[], ...more: unknown[]) {
+        steps += this.length;
+        return concat.apply(this, more);
+      }),
+      spyOn(String.prototype, "startsWith").mockImplementation(function (this: string, ...search: [string, number?]) {
+        steps++;
+        return startsWith.apply(this, search);
+      }),
+      spyOn(JSON, "stringify").mockImplementation((...args: unknown[]) => {
+        const text = stringify(...(args as [unknown]));
+        written += text?.length ?? 0;
+        return text;
+      }),
+    ];
+    try {
+      const v = await validateSchema(badLicences(400));
+      if (v.status !== "invalid") throw new Error(v.status);
+      expect(steps).toBeLessThan(10 * v.totalIssues);
+      // Nor does it write out the hundreds of licences that would be right.
+      expect(written).toBeLessThan(300 * v.totalIssues);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+  });
+
+  test("an error in item 10 does not explain one in item 1", async () => {
+    const summaries = async (broken: number) => {
+      const references: JsonObject[] = Array.from({ length: 12 }, (_, i) => ({ ref: `r${i}` }));
+      references[broken] = {};
+      references[10] = { ref: 5 };
+      const workflows = [{ "bom-ref": "w", uid: "w", taskTypes: ["build"], resourceReferences: references }];
+      const found = await issues(cdx({ formulation: [{ "bom-ref": "f", workflows }] }));
+      return (found as string[]).filter((i) => i.includes(`/resourceReferences/${broken}:`)).length;
+    };
+    expect(await summaries(1)).toBe(await summaries(2));
   });
 
   test("unknown CycloneDX version is unsupported, not invalid", async () => {

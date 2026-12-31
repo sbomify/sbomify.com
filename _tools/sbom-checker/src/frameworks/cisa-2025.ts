@@ -23,6 +23,7 @@ import {
   getSpdx3PackageFields,
   getSpdx3PackageLicense,
   hasSpdx3Supplier,
+  spdx3RelationshipsByFrom,
 } from "./spdx3-helpers";
 import {
   PY_WORD_CHAR,
@@ -356,6 +357,7 @@ function spdx3HasGenerationContext(data: JsonObject): boolean {
 function validateSpdx3(data: JsonObject): Finding[] {
   const [creationInfo, packages, relationships, personsOrgs, tools] = extractSpdx3Elements(data);
   const licenses = extractSpdx3Licenses(data);
+  const relationshipsByFrom = spdx3RelationshipsByFrom(relationships);
   const ciFields = getSpdx3CreationInfoFields(creationInfo, personsOrgs, tools);
 
   const producerFailures: string[] = [];
@@ -376,7 +378,7 @@ function validateSpdx3(data: JsonObject): Finding[] {
     // Either relationship states a licence, and it must resolve to one.
     if (
       ["hasDeclaredLicense", "hasConcludedLicense"].every(
-        (kind) => getSpdx3PackageLicense(pkg, relationships, licenses, kind) === null,
+        (kind) => getSpdx3PackageLicense(pkg, relationshipsByFrom, licenses, kind) === null,
       )
     ) {
       licenseFailures.push(pkgName);

@@ -73,9 +73,8 @@ export async function validateSchema(sbom: DetectedSbom): Promise<SchemaResult> 
   const { validate } = await loader();
   if (validate(sbom.data)) return { status: "valid", schema: entry };
 
-  const errors = validate.errors ?? [];
-  const issues = condense(errors).map((e) => toIssue(e, sbom.data));
-  return { status: "invalid", schema: entry, issues: issues.slice(0, MAX_ISSUES), totalIssues: issues.length };
+  const errors = condense(validate.errors ?? []);
+  return { status: "invalid", schema: entry, issues: errors.slice(0, MAX_ISSUES).map((e) => toIssue(e, sbom.data)), totalIssues: errors.length };
 }
 
 /**
@@ -87,13 +86,16 @@ export async function validateSchema(sbom: DetectedSbom): Promise<SchemaResult> 
 function condense(errors: AjvError[]): AjvError[] {
   const seen = new Set<string>();
   const out: AjvError[] = [];
-  const paths = errors.map((e) => e.instancePath);
+  const explained = new Set<string>(); // every path with an error below it
   for (const e of errors) {
-    if ((e.keyword === "anyOf" || e.keyword === "oneOf" || e.keyword === "if") && paths.some((p) => p !== e.instancePath && p.startsWith(e.instancePath))) {
-      continue;
-    }
+    let path = e.instancePath;
+    while (path && !explained.has((path = path.slice(0, path.lastIndexOf("/"))))) explained.add(path);
+  }
+  for (const e of errors) {
+    if ((e.keyword === "anyOf" || e.keyword === "oneOf") && explained.has(e.instancePath)) continue;
     if (e.keyword === "if") continue;
-    const key = `${e.instancePath}|${e.keyword}|${JSON.stringify(e.params)}`;
+    // The parameters of an enum hold every value it allows, for a licence some 13 KB.
+    const key = `${e.instancePath}|${e.keyword}|${e.keyword === "enum" ? describeError(e) : JSON.stringify(e.params)}`;
     if (seen.has(key)) continue;
     seen.add(key);
     out.push(e);
