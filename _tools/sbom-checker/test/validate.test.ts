@@ -5,7 +5,7 @@ import { gunzipSync } from "node:zlib";
 import { analyse } from "../src/analyse";
 import { detect, parseSbom } from "../src/detect";
 import type { DetectedSbom, Json, JsonObject } from "../src/types";
-import { describePath, validateSchema } from "../src/validate";
+import { describePath, MAX_ISSUES, validateSchema } from "../src/validate";
 
 const samples = join(import.meta.dir, "fixtures", "samples");
 const read = (f: string) => {
@@ -140,6 +140,42 @@ describe("schema validation", () => {
       return count;
     };
     expect(await reads(200)).toBeLessThan(3 * (await reads(100)));
+  });
+
+  const badLicences = (n: number) =>
+    cdx({ components: Array.from({ length: n }, (_, i) => component(`c${i}`, { licenses: [{ license: { id: "Not a licence" } }] })) });
+
+  test("counts every error and shows the first ones", async () => {
+    const v = await validateSchema(badLicences(200));
+    if (v.status !== "invalid") throw new Error(v.status);
+    expect(v.totalIssues).toBe(3 * 200);
+    expect(v.issues).toHaveLength(MAX_ISSUES);
+    expect(v.issues[0]).toMatchObject({ path: "/components/0/licenses/0/license/id", location: 'components[0] "c0" → licenses[0] → license → id' });
+    expect(v.issues[0]!.message).toStartWith('Value must be one of: "0BSD"');
+  });
+
+  test("sixteen times as many errors do not take the square of that", async () => {
+    const time = async (n: number) => {
+      const sbom = badLicences(n);
+      const start = performance.now();
+      await validateSchema(sbom);
+      return performance.now() - start;
+    };
+    await time(1000); // compiles the validator
+    const small = Math.min(await time(1000), await time(1000), await time(1000));
+    expect(await time(16_000)).toBeLessThan(50 * small);
+  });
+
+  test("an error in item 10 does not explain one in item 1", async () => {
+    const summaries = async (broken: number) => {
+      const references: JsonObject[] = Array.from({ length: 12 }, (_, i) => ({ ref: `r${i}` }));
+      references[broken] = {};
+      references[10] = { ref: 5 };
+      const workflows = [{ "bom-ref": "w", uid: "w", taskTypes: ["build"], resourceReferences: references }];
+      const found = await issues(cdx({ formulation: [{ "bom-ref": "f", workflows }] }));
+      return (found as string[]).filter((i) => i.includes(`/resourceReferences/${broken}:`)).length;
+    };
+    expect(await summaries(1)).toBe(await summaries(2));
   });
 
   test("unknown CycloneDX version is unsupported, not invalid", async () => {
