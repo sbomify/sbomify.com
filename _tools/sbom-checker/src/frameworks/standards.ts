@@ -190,100 +190,134 @@ export function rfc9557(value: unknown): boolean {
   return true;
 }
 
+/** Why the dependency graph of a CycloneDX document falls short, and the indexes of the cdxComponents() concerned. */
+export function cyclonedxDependencyGap(
+  data: JsonObject,
+  completeness = false
+): { reason: string; components: number[] } | null {
+  const components = cdxComponents(data);
+  const ids = components.map(c => (typeof c['bom-ref'] === 'string' ? c['bom-ref'] : ''));
+  const gap = (reason: string, covers: (id: string) => boolean) => {
+    const missing = ids.flatMap((id, i) => (covers(id) ? [] : [i]));
+    return missing.length ? { reason, components: missing } : null;
+  };
+  if (!ids.length) return { reason: 'The document lists no component', components: [] };
+  const seen = new Set<string>();
+  const unnamed =
+    gap('A component without a bom-ref cannot be named in the dependencies section', id => id !== '') ??
+    gap('A bom-ref is used for more than one component', id => {
+      const first = !seen.has(id);
+      seen.add(id);
+      return first;
+    });
+  if (unnamed) return unnamed;
+
+  const covered = new Set<string>();
+  const links = new Map<string, string[]>();
+  let edges = 0;
+  for (const dep of asObjectList(data.dependencies)) {
+    if (typeof dep.ref !== 'string') continue;
+    // An entry with nothing but its ref is how CycloneDX declares a component without dependencies.
+    if (dep.dependsOn === undefined) covered.add(dep.ref);
+    if (!Array.isArray(dep.dependsOn)) continue;
+    const targets = dep.dependsOn.filter((v): v is string => typeof v === 'string');
+    if (targets.length !== dep.dependsOn.length)
+      return { reason: 'A dependsOn list holds something other than a bom-ref', components: [] };
+    covered.add(dep.ref);
+    links.set(dep.ref, targets);
+    edges += targets.length;
+  }
+  const referenced = new Set(
+    components
+      .filter(c => asObjectList(c.externalReferences).some(r => r.type === 'bom' && typeof r.url === 'string'))
+      .map(c => c['bom-ref'])
+  );
+  const uncovered = gap(
+    'Not every component has its own entry in the dependencies section',
+    id => covered.has(id) || (completeness && referenced.has(id))
+  );
+  if (uncovered) return uncovered;
+  if (completeness) {
+    const known = new Set<string>();
+    for (const comp of asObjectList(data.compositions)) {
+      if (!['complete', 'incomplete', 'unknown'].includes(String(comp.aggregate))) continue;
+      for (const ref of [
+        ...(Array.isArray(comp.assemblies) ? comp.assemblies : []),
+        ...(Array.isArray(comp.dependencies) ? comp.dependencies : []),
+      ])
+        if (typeof ref === 'string') known.add(ref);
+    }
+    const undeclared = gap(
+      'Not every component has a completeness declaration in compositions',
+      id => known.has(id) || referenced.has(id)
+    );
+    if (undeclared) return undeclared;
+  }
+  const rootId = pyGet(pyGet(pyGet(data, 'metadata'), 'component'), 'bom-ref');
+  if (typeof rootId === 'string') {
+    const visited = new Set<string>(),
+      pending = [rootId];
+    while (pending.length) {
+      const id = pending.pop()!;
+      if (visited.has(id)) continue;
+      visited.add(id);
+      for (const target of links.get(id) ?? []) pending.push(target);
+    }
+    const unreachable = gap('Not every component is connected to the primary component', id => visited.has(id));
+    if (unreachable) return unreachable;
+  }
+  return ids.length === 1 || edges > 0
+    ? null
+    : { reason: 'The dependencies section names no dependency', components: [] };
+}
+
 /** Require explicit dependency knowledge for every component; an arbitrary edge cannot cover an orphan. */
 export function dependencyCoverage(
   data: JsonObject,
   format: 'cyclonedx' | 'spdx' | 'spdx3',
   completeness = false
 ): boolean {
+  if (format === 'cyclonedx') return cyclonedxDependencyGap(data, completeness) === null;
   const components =
-    format === 'cyclonedx'
-      ? cdxComponents(data)
-      : format === 'spdx'
-        ? asObjectList(data.packages)
-        : spdx3Nodes(data).filter(n => /(?:software_Package|\/Package|^Package)$/.test(String(n.type)));
-  const idKey = format === 'cyclonedx' ? 'bom-ref' : format === 'spdx' ? 'SPDXID' : 'spdxId';
+    format === 'spdx'
+      ? asObjectList(data.packages)
+      : spdx3Nodes(data).filter(n => /(?:software_Package|\/Package|^Package)$/.test(String(n.type)));
+  const idKey = format === 'spdx' ? 'SPDXID' : 'spdxId';
   const ids = components.map(c => (typeof c[idKey] === 'string' ? (c[idKey] as string) : ''));
   if (!ids.length || ids.some(id => !id) || new Set(ids).size !== ids.length) return false;
   const covered = new Set<string>();
-  const links = new Map<string, string[]>();
   let edges = 0;
-  if (format === 'cyclonedx') {
-    for (const dep of asObjectList(data.dependencies)) {
-      if (typeof dep.ref !== 'string') continue;
-      // An entry with nothing but its ref is how CycloneDX declares a component without dependencies.
-      if (dep.dependsOn === undefined) covered.add(dep.ref);
-      if (!Array.isArray(dep.dependsOn)) continue;
-      const targets = dep.dependsOn.filter((v): v is string => typeof v === 'string');
-      if (targets.length !== dep.dependsOn.length) return false;
-      covered.add(dep.ref);
-      links.set(dep.ref, targets);
-      edges += targets.length;
-    }
-    const referenced = new Set(
-      components
-        .filter(c => asObjectList(c.externalReferences).some(r => r.type === 'bom' && typeof r.url === 'string'))
-        .map(c => c['bom-ref'])
-    );
-    if (!ids.every(id => covered.has(id) || (completeness && referenced.has(id)))) return false;
-    if (completeness) {
-      const known = new Set<string>();
-      for (const comp of asObjectList(data.compositions)) {
-        if (!['complete', 'incomplete', 'unknown'].includes(String(comp.aggregate))) continue;
-        for (const ref of [
-          ...(Array.isArray(comp.assemblies) ? comp.assemblies : []),
-          ...(Array.isArray(comp.dependencies) ? comp.dependencies : []),
-        ])
-          if (typeof ref === 'string') known.add(ref);
+  const rels =
+    format === 'spdx'
+      ? asObjectList(data.relationships)
+      : spdx3Nodes(data).filter(n => String(n.type).endsWith('Relationship'));
+  for (const r of rels) {
+    if (typeof r.relationshipType !== 'string') continue;
+    if (
+      ![
+        'DEPENDS_ON',
+        'CONTAINS',
+        'DEPENDENCY_OF',
+        'DESCENDANT_OF',
+        'dependsOn',
+        'contains',
+        'hasPrerequisite',
+        'hasStaticLink',
+        'hasDynamicLink',
+      ].includes(String(r.relationshipType))
+    )
+      continue;
+    if (completeness && !['complete', 'incomplete', 'noAssertion'].includes(String(r.completeness))) return false;
+    const from = format === 'spdx' ? r.spdxElementId : r.from;
+    const to = format === 'spdx' ? [r.relatedSpdxElement] : Array.isArray(r.to) ? r.to : [r.to];
+    if (typeof from !== 'string' || to.some(v => typeof v !== 'string')) continue;
+    covered.add(from);
+    for (const id of to)
+      if (typeof id === 'string') {
+        covered.add(id);
+        edges++;
       }
-      if (!ids.every(id => known.has(id) || referenced.has(id))) return false;
-    }
-    const root = pyGet(pyGet(data, 'metadata'), 'component');
-    const rootId = pyGet(root, 'bom-ref');
-    if (typeof rootId === 'string') {
-      const visited = new Set<string>(),
-        pending = [rootId];
-      while (pending.length) {
-        const id = pending.pop()!;
-        if (visited.has(id)) continue;
-        visited.add(id);
-        for (const target of links.get(id) ?? []) pending.push(target);
-      }
-      if (!ids.every(id => visited.has(id))) return false;
-    }
-  } else {
-    const rels =
-      format === 'spdx'
-        ? asObjectList(data.relationships)
-        : spdx3Nodes(data).filter(n => String(n.type).endsWith('Relationship'));
-    for (const r of rels) {
-      if (typeof r.relationshipType !== 'string') continue;
-      if (
-        ![
-          'DEPENDS_ON',
-          'CONTAINS',
-          'DEPENDENCY_OF',
-          'DESCENDANT_OF',
-          'dependsOn',
-          'contains',
-          'hasPrerequisite',
-          'hasStaticLink',
-          'hasDynamicLink',
-        ].includes(String(r.relationshipType))
-      )
-        continue;
-      if (completeness && !['complete', 'incomplete', 'noAssertion'].includes(String(r.completeness))) return false;
-      const from = format === 'spdx' ? r.spdxElementId : r.from;
-      const to = format === 'spdx' ? [r.relatedSpdxElement] : Array.isArray(r.to) ? r.to : [r.to];
-      if (typeof from !== 'string' || to.some(v => typeof v !== 'string')) continue;
-      covered.add(from);
-      for (const id of to)
-        if (typeof id === 'string') {
-          covered.add(id);
-          edges++;
-        }
-    }
-    if (!ids.every(id => covered.has(id))) return false;
   }
+  if (!ids.every(id => covered.has(id))) return false;
   return ids.length === 1 || edges > 0;
 }

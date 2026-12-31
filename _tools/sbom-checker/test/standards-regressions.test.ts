@@ -150,7 +150,27 @@ describe('schema-valid standards regressions', () => {
     d.dependencies.push({ ref: 'orphan' });
     await valid(d);
     for (const id of deps) expect(check(d, id).status).toBe('fail');
-    expect(check(d, 'ntia-2021:dependency-relationship').description).toContain('does not cover every component');
+    expect(check(d, 'ntia-2021:dependency-relationship').affected).toEqual(['orphan']);
+  });
+  test('F07 NTIA says what the dependencies section lacks, and for which components', () => {
+    const named = (ref: string | null, name = ref): Doc => ({ type: 'library', name, version: '1', ...(ref && { 'bom-ref': ref }) });
+    const cases: [Doc[], unknown, string, string[] | undefined][] = [
+      [[named('a')], undefined, 'No dependencies section found', undefined],
+      [[named('a'), named('b')], [{ ref: 'app', dependsOn: ['a', 'b'] }, { ref: 'a' }], 'has its own entry', ['b']],
+      [[named('a'), named('b')], [{ ref: 'app', dependsOn: ['a'] }, { ref: 'a' }, { ref: 'b' }], 'is connected to the primary', ['b']],
+      [[named('a'), named('b')], [{ ref: 'app' }, { ref: 'a' }, { ref: 'b' }], 'is connected to the primary', ['a', 'b']],
+      [[named('a'), named(null, 'bare')], [{ ref: 'app', dependsOn: ['a'] }, { ref: 'a' }], 'without a bom-ref', ['bare']],
+      [[named('a'), named('a', 'again')], [{ ref: 'app', dependsOn: ['a'] }, { ref: 'a' }], 'more than one component', ['again']],
+    ];
+    for (const [components, dependencies, reason, affected] of cases) {
+      const d = { bomFormat: 'CycloneDX', specVersion: '1.6', metadata: { component: named('app') }, components, dependencies };
+      const f = check(d, 'ntia-2021:dependency-relationship');
+      expect(f.status).toBe('fail');
+      expect(f.description).toContain(reason);
+      expect(f.affected, reason).toEqual(affected);
+    }
+    const flat = { bomFormat: 'CycloneDX', specVersion: '1.6', components: [named('a'), named('b')], dependencies: [{ ref: 'a' }, { ref: 'b' }] };
+    expect(check(flat, 'ntia-2021:dependency-relationship').description).toContain('names no dependency');
   });
   test('F07 a dependency list of the wrong type is not an empty one', () => {
     for (const dependsOn of [null, 'lib', {}, 0]) {
