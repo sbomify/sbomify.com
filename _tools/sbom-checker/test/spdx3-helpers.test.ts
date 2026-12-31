@@ -535,6 +535,31 @@ describe("TestCompoundShapes", () => {
     const licenses = extractSpdx3Licenses(graph(conj, LISTED));
     expect(resolveSpdx3LicenseExpression("urn:acme:conj", licenses)).toBeNull();
   });
+
+  /** `depth` sets, each naming the next one twice, ending in MIT. */
+  const doubling = (depth: number) =>
+    graph(
+      LISTED,
+      ...Array.from({ length: depth }, (_, i) => {
+        const member = i + 1 < depth ? `urn:acme:set${i + 1}` : LISTED.spdxId!;
+        return { type: "expandedlicensing_ConjunctiveLicenseSet", spdxId: `urn:acme:set${i}`, expandedlicensing_member: [member, member] };
+      }),
+    );
+
+  test("sets sharing a member resolve it once", () => {
+    const licenses = extractSpdx3Licenses(doubling(10));
+    let lookups = 0;
+    const get = licenses.get.bind(licenses);
+    licenses.get = (id) => (lookups++, get(id));
+    expect(resolveSpdx3LicenseExpression("urn:acme:set0", licenses)!.match(/MIT/g)).toHaveLength(2 ** 10);
+    expect(lookups).toBe(11);
+  });
+
+  test("a licence too long to compose resolves to nothing", () => {
+    const licenses = extractSpdx3Licenses(doubling(40));
+    expect(resolveSpdx3LicenseExpression("urn:acme:set0", licenses)).toBeNull();
+    expect(resolveSpdx3LicenseExpression("urn:acme:set39", licenses)).toBe("MIT AND MIT");
+  });
 });
 
 describe("TestPackageLicense", () => {
