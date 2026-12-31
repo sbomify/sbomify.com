@@ -229,6 +229,31 @@ describe('schema-valid standards regressions', () => {
     for (const field of ['filename', 'hash-value', 'executable-property', 'archive-property', 'structured-property', 'distribution-licences'])
       expect(check(d, `bsi-tr03183:${field}`).status).toBe('warning');
   });
+  const hosts = library('/etc/hosts', { type: 'file', hashes: hashes('SHA-256') });
+  test('F10 a file beside the components does not decide for them, and is listed after them', async () => {
+    const d = await withComponents([hosts, ...libraries(3)]);
+    for (const field of ['filename', 'hash-value', 'executable-property', 'archive-property', 'structured-property', 'distribution-licences']) {
+      const f = check(d, `bsi-tr03183:${field}`);
+      expect(f, field).toMatchObject({ status: 'warning' });
+      expect(f.affected!.slice(-4)).toEqual(['lib-0', 'lib-1', 'lib-2', '/etc/hosts']);
+    }
+    const hash = check(d, 'bsi-tr03183:hash-value').description;
+    expect(hash).toContain('No hash found for 4 components. Required SHA-512 hash missing for 1 component.');
+    // It still needs the core data.
+    expect(check(d, 'bsi-tr03183:component-creator').affected).toContain('/etc/hosts');
+  });
+  test('F10 a file that has to be described still fails', async () => {
+    const described = { ...hosts, properties: [{ name: 'bsi:component:executable', value: 'executable' }] };
+    const primary = await withComponents(libraries(1));
+    Object.assign(primary.metadata.component, { type: 'file', hashes: hashes('SHA-256') });
+    const onlyFiles = await withComponents([hosts]);
+    delete onlyFiles.metadata.component;
+    const besideFull = [hosts, library('lib', { hashes: hashes('SHA-256') })];
+    for (const d of [await withComponents([described, ...libraries(1)]), primary, onlyFiles, await withComponents(besideFull)]) {
+      await valid(d);
+      for (const field of ['filename', 'hash-value']) expect(check(d, `bsi-tr03183:${field}`).status).toBe('fail');
+    }
+  });
   test('F10 a hash on the distribution reference describes the component', async () => {
     const on = (alg: string) => ({ externalReferences: [{ type: 'distribution', url: 'https://example.test/lib.tar', hashes: hashes(alg) }] });
     const d = await withComponents(libraries(2, on('SHA-512')));

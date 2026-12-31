@@ -501,36 +501,42 @@ function countPhrase(count: number): string {
 /**
  * The components that lack a field, by how much of them has to be described.
  * One of uncertain scope may be a logical or a merely identified component,
- * which owes fewer fields (BSI §§3.2.2, 3.2.4).
+ * which owes fewer fields (BSI §§3.2.2, 3.2.4). A file beside the components
+ * may be one that BSI §3.2.1 does not ask for, such as a configuration file.
  */
-type Gaps = Record<"full" | "uncertain", string[]>;
-const newGaps = (): Gaps => ({ full: [], uncertain: [] });
+type Gaps = Record<"full" | "uncertain" | "file", string[]>;
+const newGaps = (): Gaps => ({ full: [], uncertain: [], file: [] });
 
 function warnOfScope(finding: Finding): void {
   finding.status = "warning";
   finding.description += " Reduced description scope cannot be inferred from this file. Confirm logical/identified/full scope under BSI §§3.2.2 to 3.2.5 and 5.1.";
 }
 
-/** Fails when a fully described component lacks the field, and warns when only ones of uncertain scope do. */
+/** Fails when a fully described component lacks the field, and warns when only the others do. */
 function scopedFinding(element: Element, gaps: Gaps, remediation: string, details?: string): Finding {
-  // The full ones first: they are the failures, and a finding lists only so many names.
-  const names = [...gaps.full, ...gaps.uncertain];
+  // The failures first and the files last: a finding lists only so many names.
+  const names = [...gaps.full, ...gaps.uncertain, ...gaps.file];
   if (names.length === 0) return createFinding(element, { status: "pass", remediation });
   const finding = createFinding(element, { status: "fail", details: details ?? missingForSentence(names.length), remediation, names });
   if (gaps.full.length === 0) warnOfScope(finding);
   return finding;
 }
 
-/** Hash: every component needs a SHA-512. One that has another hash is a file, so it is always fully described. */
-function hashFinding(none: Gaps, other: readonly string[], remediation: string): Finding {
-  const missing = none.full.length + none.uncertain.length;
+/** Hash: every component needs a SHA-512, so `other` ones fall short like those with none. */
+function hashFinding(none: Gaps, other: Gaps, remediation: string): Finding {
+  const count = (gaps: Gaps): number => gaps.full.length + gaps.uncertain.length + gaps.file.length;
   const details = [
-    missing > 0 ? `No hash found for ${countPhrase(missing)}` : "",
-    other.length > 0
-      ? `Required SHA-512 hash missing for ${countPhrase(other.length)}. BSI TR-03183-2 Table 3 requires SHA-512.`
+    count(none) > 0 ? `No hash found for ${countPhrase(count(none))}` : "",
+    count(other) > 0
+      ? `Required SHA-512 hash missing for ${countPhrase(count(other))}. BSI TR-03183-2 Table 3 requires SHA-512.`
       : "",
   ];
-  return scopedFinding("hash_value", { full: [...none.full, ...other], uncertain: none.uncertain }, remediation, details.filter(Boolean).join(". "));
+  const both: Gaps = {
+    full: [...none.full, ...other.full],
+    uncertain: [...none.uncertain, ...other.uncertain],
+    file: [...none.file, ...other.file],
+  };
+  return scopedFinding("hash_value", both, remediation, details.filter(Boolean).join(". "));
 }
 
 function dependencyFinding(hasDeps: boolean, hasCompleteness: boolean, noCompleteness: string, remediation: string) {
@@ -641,10 +647,15 @@ function validUri(value: unknown): boolean {
 }
 const FILE_FIELDS = ["filename", "hash-value", "executable-property", "archive-property", "structured-property"];
 const SCOPE_FIELDS = new Set([...FILE_FIELDS, "distribution-licences", "original-licences", "source-code-uri", "uri-deployable-form", "unique-identifiers"]);
-function reducedScope(component: JsonObject): "referenced" | "uncertain" | "full" {
+const isFile = (component: JsonObject): boolean => normalisedLower(component.type) === "file";
+/** `beside`: whether other components are listed, so that a file need not be one that BSI asks for. */
+function reducedScope(component: JsonObject, beside: boolean): "referenced" | keyof Gaps {
   if (asObjectList(component.externalReferences).some(r => r.type === "bom" && validUri(r.url))) return "referenced";
+  if (asObjectList(component.properties).some(p => String(p.name).startsWith(BSI_PROPERTY_PREFIX))) return "full";
+  // Generators list every file they saw with its hash, so the hash says nothing about the scope.
+  if (beside && isFile(component)) return "file";
   // The hash can also be on the distribution reference, which is where BSI Table 9 puts it.
-  if (!component.hashes && cyclonedxComponentHash(component) === "none" && !asObjectList(component.properties).some(p => String(p.name).startsWith(BSI_PROPERTY_PREFIX))) return "uncertain";
+  if (!component.hashes && cyclonedxComponentHash(component) === "none") return "uncertain";
   return "full";
 }
 
@@ -784,7 +795,7 @@ function validateCyclonedx(data: JsonObject): Finding[] {
   const filename = newGaps();
   const licence = newGaps();
   const hashFail = newGaps();
-  const hashWarn: string[] = [];
+  const hashWarn = newGaps();
   const executable = newGaps();
   const archive = newGaps();
   const structured = newGaps();
@@ -793,6 +804,7 @@ function validateCyclonedx(data: JsonObject): Finding[] {
   const deployable: string[] = [];
   const original: string[] = [];
   const referenced: string[] = [];
+  const onlyFiles = components.every(isFile);
 
   components.forEach((component, i) => {
     const componentName = displayName(pyGet(component, "name", null), `Component ${i + 1}`);
@@ -801,14 +813,14 @@ function validateCyclonedx(data: JsonObject): Finding[] {
 
     if (!truthy(pyGet(component, "version"))) version.push(componentName);
     if (!cyclonedxComponentCreator(component)) creator.push(componentName);
-    const scope = reducedScope(component);
+    const scope = reducedScope(component, !onlyFiles && component !== metadata.component);
     if (scope === "referenced") { referenced.push(componentName); return; }
     if (!getBsiProperty(component, "filename")) filename[scope].push(componentName);
     if (!hasValidCyclonedxLicence(component)) licence[scope].push(componentName);
 
     const hash = cyclonedxComponentHash(component);
     if (hash === "none") hashFail[scope].push(componentName);
-    else if (hash === "other") hashWarn.push(componentName);
+    else if (hash === "other") hashWarn[scope].push(componentName);
 
     const exe = getBsiProperty(component, "executable");
     if (exe !== "executable" && exe !== "non-executable") executable[scope].push(componentName);
@@ -1130,7 +1142,7 @@ export function validateSpdx3(data: JsonObject): Finding[] {
   const filename = newGaps();
   const licence = newGaps();
   const hashFail = newGaps();
-  const hashWarn: string[] = [];
+  const hashWarn = newGaps();
   const executable = newGaps();
   const archive = newGaps();
   const structured = newGaps();
@@ -1171,7 +1183,7 @@ export function validateSpdx3(data: JsonObject): Finding[] {
       }
       if (miss.filename) filename.full.push(pkgName);
       if (miss.hashFail) hashFail.full.push(pkgName);
-      else if (miss.hashWarn) hashWarn.push(pkgName);
+      else if (miss.hashWarn) hashWarn.full.push(pkgName);
       if (miss.executable) executable.full.push(pkgName);
       if (miss.archive) archive.full.push(pkgName);
       if (miss.structured) structured.full.push(pkgName);
