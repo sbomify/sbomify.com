@@ -12,6 +12,9 @@ env:
   # Pinned: Hugo removes deprecated features in minor releases, so "latest" can break the build.
   # Bump deliberately after checking that `hugo --minify` builds with no errors.
   HUGO_VERSION: "0.171.0"
+  # Of the linux-amd64 .deb, from the release's checksums file. Changes with the version.
+  HUGO_SHA256: "6b1413e87fb2fbb482f172546f7adf869ee5701a736249b01d5d95da4243453a"
+  BUN_VERSION: "1.5.0"
 
 jobs:
   deploy:
@@ -28,19 +31,20 @@ jobs:
       cancel-in-progress: false
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
 
       - name: Install Hugo
         run: |
           curl -fsSL -o hugo.deb "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
+          echo "${HUGO_SHA256}  hugo.deb" | sha256sum -c -
           sudo dpkg -i hugo.deb
 
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: latest
+          bun-version: ${{ env.BUN_VERSION }}
 
       - name: Install d2
         env:
@@ -62,7 +66,7 @@ jobs:
           "${HOME}/.local/bin/d2" --version
 
       - name: Cache Bun dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.bun/install/cache
           key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
@@ -70,7 +74,7 @@ jobs:
             ${{ runner.os }}-bun-
 
       - name: Install dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
       - name: Build D2 diagrams
         run: bun run build:d2
@@ -88,13 +92,13 @@ jobs:
         run: hugo --minify --environment production
 
       - name: Upload Artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: 'public'
 
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5
 
   sbom-javascript:
     if: github.event_name != 'schedule'
@@ -103,7 +107,7 @@ jobs:
       id-token: write
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Upload SBOM
         uses: sbomify/sbomify-action@master
@@ -123,14 +127,7 @@ jobs:
       id-token: write
       contents: read
     steps:
-      - uses: actions/checkout@v4
-
-      - name: Install Hugo
-        id: hugo-version
-        run: |
-          curl -fsSL -o hugo.deb "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.deb"
-          sudo dpkg -i hugo.deb
-          echo "version=v${HUGO_VERSION}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Upload SBOM
         uses: sbomify/sbomify-action@master
@@ -139,7 +136,7 @@ jobs:
           COMPONENT_NAME: 'Marketing Site (Hugo)'
           COMPONENT_VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('{0}-{1}', github.ref_name, github.sha) }}
           LOCK_FILE: none
-          ADDITIONAL_PACKAGES: 'pkg:golang/github.com/gohugoio/hugo@${{ steps.hugo-version.outputs.version }}'
+          ADDITIONAL_PACKAGES: 'pkg:golang/github.com/gohugoio/hugo@v${{ env.HUGO_VERSION }}'
           AUGMENT: true
           ENRICH: true
           OUTPUT_FILE: sbom.cdx.json
