@@ -12,9 +12,10 @@ import Ajv2020 from "ajv/dist/2020";
 import standaloneCode from "ajv/dist/standalone";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { _ } from "ajv";
+import { _, type CodeKeywordDefinition } from "ajv";
 import { SCHEMAS } from "../src/schema/catalogue";
 import { formats } from "../src/schema/formats";
+import { duplicateItems } from "../src/schema/unique";
 
 const root = join(import.meta.dir, "..");
 const schemaDir = join(root, "schemas");
@@ -58,7 +59,27 @@ function makeAjv(draft2020: boolean) {
   } as const;
   const ajv = draft2020 ? new Ajv2020(options) : new Ajv(options);
   for (const [name, fn] of Object.entries(formats)) ajv.addFormat(name, fn as (s: string) => boolean);
+  linearUniqueItems(ajv);
   return ajv;
+}
+
+/** Ajv's own `uniqueItems` compares every pair of items unless they are scalars; see src/schema/unique.ts. */
+function linearUniqueItems(ajv: Ajv | Ajv2020) {
+  const builtIn = ajv.getKeyword("uniqueItems") as CodeKeywordDefinition;
+  ajv.removeKeyword("uniqueItems");
+  ajv.addKeyword({
+    ...builtIn,
+    code(cxt) {
+      const types = [cxt.parentSchema.items?.type ?? "object"].flat();
+      if (!types.includes("object") && !types.includes("array")) return builtIn.code(cxt);
+      if (!cxt.schema) return;
+      const find = cxt.gen.scopeValue("func", { ref: duplicateItems, code: _`require("../unique").duplicateItems` });
+      const equal = cxt.gen.scopeValue("func", { ref: "equal", code: _`require("ajv/dist/runtime/equal").default` });
+      const pair = cxt.gen.const("pair", _`${find}(${cxt.data}, ${equal})`);
+      cxt.setParams({ i: _`${pair}[0]`, j: _`${pair}[1]` });
+      cxt.fail(pair);
+    },
+  });
 }
 
 const cdxShared = ["spdx.schema.json", "jsf-0.82.schema.json", "cryptography-defs.schema.json"];

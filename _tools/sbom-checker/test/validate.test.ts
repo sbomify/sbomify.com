@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { analyse } from "../src/analyse";
 import { detect, parseSbom } from "../src/detect";
-import type { Json } from "../src/types";
+import type { DetectedSbom, Json, JsonObject } from "../src/types";
 import { describePath, validateSchema } from "../src/validate";
 
 const samples = join(import.meta.dir, "fixtures", "samples");
@@ -85,6 +85,61 @@ describe("schema validation", () => {
     const messages = v.issues.map((i) => `${i.location}: ${i.message}`);
     expect(messages).toContainEqual(expect.stringContaining('metadata → timestamp: Value is not a valid date-time'));
     expect(messages).toContainEqual(expect.stringContaining('Property "bogus" is not allowed'));
+  });
+
+  const cdx = (rest: JsonObject) => detect({ bomFormat: "CycloneDX", specVersion: "1.6", version: 1, ...rest });
+  const component = (name: string, rest: JsonObject = {}): JsonObject => ({ type: "library", name, version: "1", ...rest });
+  const issues = async (sbom: DetectedSbom) => {
+    const v = await validateSchema(sbom);
+    return v.status === "invalid" ? v.issues.map((i) => `${i.path}: ${i.message}`) : v.status;
+  };
+
+  test("reports a repeated item at its list, whatever the order of its keys", async () => {
+    const reordered = { version: "1", name: "a", type: "library" };
+    expect(await issues(cdx({ components: [component("a"), component("b"), reordered, component("c")] }))).toEqual([
+      "/components: Items must be unique (items 0 and 2 are identical).",
+    ]);
+    const inner = component("outer", { components: [component("b"), component("a"), component("a")] });
+    expect(await issues(cdx({ components: [inner] }))).toEqual([
+      "/components/0/components: Items must be unique (items 1 and 2 are identical).",
+    ]);
+    const dependencies: JsonObject[] = [{ ref: "a", dependsOn: ["b", "c", "b"] }, { ref: "b" }, { ref: "b" }];
+    expect(await issues(cdx({ dependencies }))).toEqual([
+      "/dependencies/0/dependsOn: Items must be unique (items 0 and 2 are identical).",
+      "/dependencies: Items must be unique (items 1 and 2 are identical).",
+    ]);
+  });
+
+  test("items that differ only far below the surface are not repeats", async () => {
+    const nested = (leaf: string) => ["d", "c", "b", "a"].reduce((inner, name) => component(name, { components: [inner] }), component(leaf));
+    expect(await issues(cdx({ components: [nested("x"), nested("y")] }))).toBe("valid");
+    expect(await issues(cdx({ components: [nested("x"), nested("y"), nested("x")] }))).toEqual([
+      "/components: Items must be unique (items 0 and 2 are identical).",
+    ]);
+  });
+
+  test("reads twice as many components about twice as often", async () => {
+    const reads = async (n: number) => {
+      let count = 0;
+      const components = Array.from({ length: n }, (_, i) =>
+        Object.defineProperty(component(`c${i}`), "version", { enumerable: true, get: () => (count++, String(i)) }));
+      expect(await issues(cdx({ components }))).toBe("valid");
+      return count;
+    };
+    expect(await reads(400)).toBeLessThan(3 * (await reads(200)));
+  });
+
+  test("a deeply nested document is not written out again for every level", async () => {
+    const reads = async (depth: number) => {
+      let count = 0;
+      const counted = (name: string, rest: JsonObject = {}) =>
+        Object.defineProperty(component(name, rest), "version", { enumerable: true, get: () => (count++, "1") });
+      let inner = counted("leaf");
+      for (let i = 0; i < depth; i++) inner = counted(`n${i}`, { components: [counted(`side${i}`), inner] });
+      expect(await issues(cdx({ components: [inner] }))).toBe("valid");
+      return count;
+    };
+    expect(await reads(200)).toBeLessThan(3 * (await reads(100)));
   });
 
   test("unknown CycloneDX version is unsupported, not invalid", async () => {
