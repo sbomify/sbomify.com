@@ -46,7 +46,7 @@
           <span class="checker-drop-sub">or <span class="link">choose a file</span> (.json or .json.gz)</span>
         </label>
         <input id="checker-file" class="sr-only" type="file" accept=".json,.gz,.cdx,.spdx,application/json" data-checker-file>
-        <p class="checker-busy" aria-hidden="true"><span class="checker-spinner"></span>Checking…</p>
+        <p class="checker-busy"><span class="checker-spinner" aria-hidden="true"></span><span aria-hidden="true">Checking…</span><button type="button" class="btn btn-secondary btn-md" data-checker-cancel>Cancel</button></p>
       </form>
 
       <div class="checker-alt">

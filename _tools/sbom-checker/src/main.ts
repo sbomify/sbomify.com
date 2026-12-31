@@ -59,7 +59,15 @@ function pill(status: Finding["status"] | "info", label?: string): HTMLElement {
 
 let worker: Worker | null = null;
 let nextId = 1;
-const pending = new Map<number, (a: Analysis) => void>();
+const pending = new Map<number, (a: Analysis | null) => void>();
+
+/** End the worker, whatever it is doing. Its open checks settle with `outcome`; the next check starts a new worker. */
+export function stopWorker(outcome: Analysis | null = null): void {
+  worker?.terminate();
+  worker = null;
+  for (const resolve of pending.values()) resolve(outcome);
+  pending.clear();
+}
 
 function getWorker(url: string): Worker {
   if (worker) return worker;
@@ -68,14 +76,12 @@ function getWorker(url: string): Worker {
     pending.get(e.data.id)?.(e.data.result);
     pending.delete(e.data.id);
   };
-  worker.onerror = () => {
-    for (const [id, resolve] of pending) resolve({ ok: false, name: "", error: "The checker failed to start in this browser.", errorKind: "worker_failed" }), pending.delete(id);
-    worker = null;
-  };
+  worker.onerror = () => stopWorker({ ok: false, name: "", error: "The checker failed to start in this browser.", errorKind: "worker_failed" });
   return worker;
 }
 
-function analyseInWorker(workerUrl: string, text: string, name: string): Promise<Analysis> {
+/** The analysis, or null when the check was stopped. */
+export function analyseInWorker(workerUrl: string, text: string, name: string): Promise<Analysis | null> {
   return new Promise((resolve) => {
     const id = nextId++;
     pending.set(id, resolve);
@@ -101,12 +107,19 @@ export function init(root: HTMLElement): void {
   const status = root.querySelector<HTMLElement>("[data-checker-status]")!;
   root.classList.add("is-ready");
 
-  let running = false;
   let runs = 0;
+  const stop = () => {
+    if (pending.size) stopWorker();
+    root.classList.remove("is-busy");
+  };
+  root.querySelector("[data-checker-cancel]")?.addEventListener("click", () => {
+    stop();
+    status.textContent = "Check cancelled.";
+    input.focus();
+  });
   type Source = { source: "file" | "drop" | "paste" | "example"; example?: string; bytes: number; gzipped?: boolean };
   const run = async (text: string, name: string, src: Source) => {
-    if (running) return;
-    running = true;
+    stop(); // a new document takes the place of the one being checked
     runs += 1;
     const base = { source: src.source, example: src.example, run_index: runs };
     track("input", { ...base, size_bucket: sizeBucket(src.bytes), gzipped: src.gzipped ?? false });
@@ -115,7 +128,7 @@ export function init(root: HTMLElement): void {
     out.replaceChildren();
     const started = performance.now();
     const analysis = await analyseInWorker(workerUrl, text, name);
-    running = false;
+    if (!analysis) return;
     root.classList.remove("is-busy");
     status.textContent = analysis.ok ? `Checked ${name}.` : `Could not check ${name}.`;
     const view = renderAnalysis(analysis, { workerUrl, depth: 0, budget: { nested: 0 } });
@@ -503,6 +516,7 @@ async function renderNested(c: RefCheck, ctx: RenderCtx): Promise<Node> {
   const name = c.ref.url.split("/").filter(Boolean).pop() ?? c.ref.url;
   const started = performance.now();
   const analysis = await analyseInWorker(ctx.workerUrl, c.body, name);
+  if (!analysis) return document.createTextNode("");
   track("result", { source: "reference", depth: ctx.depth + 1, ...resultProps(analysis, Math.round(performance.now() - started)) });
   const details = h("details", { class: "checker-nested", "data-expand": "nested" }, h("summary", {}, analysis.ok ? `Checked the referenced SBOM (${analysis.formatLabel})` : "The referenced document is not a readable SBOM"));
   details.append(renderAnalysis(analysis, { ...ctx, depth: ctx.depth + 1 }));
