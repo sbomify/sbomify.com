@@ -10,7 +10,7 @@
 import type { Analysis } from "./analyse";
 import { refsProps, resultProps, setTool, sizeBucket, track } from "./analytics";
 import { fixSummary, linksFor } from "./links";
-import { checkRefs, type ExternalRef, type RefCheck } from "./refs";
+import { checkRefs, readCapped, type ExternalRef, type RefCheck } from "./refs";
 import type { BomKind, Finding, FrameworkResult } from "./types";
 import { MAX_ISSUES, type SchemaResult } from "./validate";
 
@@ -89,6 +89,14 @@ export function analyseInWorker(workerUrl: string, text: string, name: string): 
   });
 }
 
+/** The text of a chosen file, or null when it is too large once unpacked. */
+export async function readText(file: Blob, gzipped: boolean, max = MAX_FILE_BYTES): Promise<string | null> {
+  if (!gzipped || !("DecompressionStream" in globalThis)) return file.text();
+  const unpacked = new Response(file.stream().pipeThrough(new DecompressionStream("gzip")));
+  const bytes = await readCapped(unpacked, max, new AbortController().signal);
+  return bytes && new TextDecoder().decode(bytes);
+}
+
 // ---------------------------------------------------------------- page
 
 export function init(root: HTMLElement): void {
@@ -139,22 +147,29 @@ export function init(root: HTMLElement): void {
     track("result", { ...base, depth: 0, ...resultProps(analysis, Math.round(performance.now() - started)) });
   };
 
+  const showError = (name: string, error: string, hint?: string) => {
+    stop();
+    status.textContent = `Could not check ${name}.`;
+    out.replaceChildren(errorCard(name, error, hint));
+    out.hidden = false;
+  };
+
   const readFile = async (file: File, source: "file" | "drop") => {
     const gzipped = /\.gz$/i.test(file.name);
-    if (file.size > MAX_FILE_BYTES) {
+    const reject = (kind: string, error: string, hint?: string) => {
       track("input", { source, size_bucket: sizeBucket(file.size), gzipped });
-      track("result", { source, depth: 0, ok: false, error_kind: "too_large" });
-      status.textContent = "";
-      out.replaceChildren(errorCard(file.name, `The file is ${(file.size / 1024 / 1024).toFixed(1)} MB. The checker accepts files up to ${MAX_FILE_BYTES / 1024 / 1024} MB.`, `sbomify handles large ${noun()}s server-side; upload it there instead.`));
-      out.hidden = false;
-      return;
+      track("result", { source, depth: 0, ok: false, error_kind: kind });
+      showError(file.name, error, hint);
+    };
+    const tooLarge = (size: string) => reject("too_large", `The file is ${size}. The checker accepts files up to ${MAX_FILE_BYTES / 1024 / 1024} MB.`, `sbomify handles large ${noun()}s server-side; upload it there instead.`);
+    if (file.size > MAX_FILE_BYTES) return tooLarge(`${(file.size / 1024 / 1024).toFixed(1)} MB`);
+    let text: string | null;
+    try {
+      text = await readText(file, gzipped);
+    } catch {
+      return reject("unreadable", gzipped ? "The file ends in .gz, but it could not be unpacked as gzip." : "The browser could not read the file.");
     }
-    let text: string;
-    if (gzipped && "DecompressionStream" in window) {
-      text = await new Response(file.stream().pipeThrough(new DecompressionStream("gzip"))).text();
-    } else {
-      text = await file.text();
-    }
+    if (text === null) return tooLarge("too large once unpacked");
     await run(text, file.name.replace(/\.gz$/i, ""), { source, bytes: file.size, gzipped });
   };
 
@@ -183,11 +198,18 @@ export function init(root: HTMLElement): void {
   exampleBtns.forEach((btn) =>
     btn.addEventListener("click", async () => {
       const url = btn.dataset.checkerExample!;
+      const name = btn.dataset.checkerExampleName ?? url.split("/").pop()!;
       status.textContent = "Loading the example…";
-      const res = await fetch(url);
-      const text = await res.text();
+      let text: string;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        text = await res.text();
+      } catch {
+        return showError(name, "The example could not be loaded. Check your connection and try again.");
+      }
       const example = /spdx/i.test(url) ? "spdx" : kind === "sbom" ? "cyclonedx" : kind;
-      await run(text, btn.dataset.checkerExampleName ?? url.split("/").pop()!, { source: "example", example, bytes: text.length });
+      await run(text, name, { source: "example", example, bytes: text.length });
     }),
   );
 

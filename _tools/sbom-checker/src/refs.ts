@@ -284,7 +284,7 @@ function withHashNote(c: RefCheck): RefCheck {
   return c;
 }
 
-async function readCapped(res: Response, max: number, signal: AbortSignal): Promise<ArrayBuffer | null> {
+export async function readCapped(res: Response, max: number, signal: AbortSignal): Promise<ArrayBuffer | null> {
   const len = Number(res.headers.get("content-length") ?? "0");
   if (len > max) { void res.body?.cancel(); return null; }
   if (!res.body) return new ArrayBuffer(0);
