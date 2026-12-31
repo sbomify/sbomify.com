@@ -156,8 +156,10 @@ describe("schema validation", () => {
 
   test("does not go through the other errors again for each error", async () => {
     let steps = 0;
+    let written = 0;
     const { concat } = Array.prototype;
     const { startsWith } = String.prototype;
+    const { stringify } = JSON;
     const spies = [
       spyOn(Array.prototype, "concat").mockImplementation(function (this: unknown[], ...more: unknown[]) {
         steps += this.length;
@@ -167,11 +169,18 @@ describe("schema validation", () => {
         steps++;
         return startsWith.apply(this, search);
       }),
+      spyOn(JSON, "stringify").mockImplementation((...args: unknown[]) => {
+        const text = stringify(...(args as [unknown]));
+        written += text?.length ?? 0;
+        return text;
+      }),
     ];
     try {
       const v = await validateSchema(badLicences(400));
       if (v.status !== "invalid") throw new Error(v.status);
       expect(steps).toBeLessThan(10 * v.totalIssues);
+      // Nor does it write out the hundreds of licences that would be right.
+      expect(written).toBeLessThan(300 * v.totalIssues);
     } finally {
       for (const spy of spies) spy.mockRestore();
     }
