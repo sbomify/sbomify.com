@@ -11,7 +11,7 @@ sbomify.com is the marketing and documentation website for Sbomify, a Software B
 Achieving a perfect Google PageSpeed score (100/100) for both mobile and desktop is a critical goal. Every change must be evaluated for its performance impact. This means:
 
 - Minimize and defer JavaScript; avoid adding JS unless absolutely necessary
-- Use WebP images via the `{{</* picture */>}}` shortcode for automatic WebP conversion with fallback
+- Markdown images are converted to WebP automatically (see "WebP images")
 - Lazy-load all images and iframes (YouTube embeds already use lazy loading)
 - Keep CSS minimal; Tailwind purges unused styles in production
 - Avoid render-blocking resources; inline critical CSS where needed
@@ -75,14 +75,14 @@ Brand rules the tokens encode:
 
 **Hugo features replacing former Jekyll plugins:**
 
-- `{{</* picture */>}}` shortcode with Hugo image processing for WebP conversion
+- `layouts/_markup/render-image.html` with Hugo image processing for WebP conversion
 - Hugo Pipes `| fingerprint` for asset cache busting
 - `enableGitInfo = true` for git-based dates (`.Lastmod`, `.PublishDate`)
 - Hugo's built-in minification, sitemap, and RSS generation
 
 **Layouts** in `layouts/`: `_default/baseof.html` (base), `_default/single.html` (pages), `posts/single.html` (blog posts), `_default/about.html`, `_default/pricing.html`, `_default/integrations.html`, `authors/single.html`, `case-studies/single.html`, `research/list.html` and `research/single.html` (see "Research").
 
-**Shortcodes** in `layouts/shortcodes/` (Markdown variants: see "Markdown Copies for AI Agents"): `picture`, `video-embed`, `video-embed-native`, `d2`, `cta-ready`, `feature-card`, `artifact-card`, `check-list-item`, `impact-card`, `sbomified-badge`, `trust-center-pillars`, `trust-center-pillars-grid`, `trust-center-artifacts`, `compliance-block`, `research-chart`, `research-callout`.
+**Shortcodes** in `layouts/shortcodes/` (Markdown variants: see "Markdown Copies for AI Agents"): `video-embed`, `video-embed-native`, `d2`, `cta-ready`, `feature-card`, `artifact-card`, `check-list-item`, `impact-card`, `sbomified-badge`, `trust-center-pillars`, `trust-center-pillars-grid`, `trust-center-artifacts`, `compliance-block`, `research-chart`, `research-callout`.
 
 **Data files** in `data/`: `authors.yml`, `advisors.yml`, `main.yml` (navigation/social links). Header megamenus are built from `main.yml` `nav` (an entry with an `id` opens a megamenu; its `feature` card is `layouts/partials/mega/feature-<name>.html`).
 
@@ -94,7 +94,7 @@ Brand rules the tokens encode:
 
 **Code blocks:** Fenced code renders through `layouts/_default/_markup/render-codeblock.html` with a header band (language plus a Copy button revealed by `assets/js/main.js`). Always give fences a language.
 
-**WebP images:** Use `{{</* picture "/assets/images/blog/photo.jpg" alt="description" */>}}` in Markdown. Hugo automatically generates WebP versions. Original images go in `assets/images/`.
+**WebP images:** Write `![description](/assets/images/blog/photo.jpg)` in Markdown. The image render hook serves a PNG or JPEG as WebP, adds width and height, and loads every image after the first lazily. Original images go in `assets/images/`.
 
 **YouTube embeds:** Use `{{</* video-embed video_id="ID" title="Title" */>}}`. This uses `youtube-nocookie.com`, lazy loads, and includes VideoObject schema.
 
