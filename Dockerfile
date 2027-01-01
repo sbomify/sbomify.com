@@ -1,7 +1,5 @@
-FROM golang:1.24-alpine AS hugo-build
-ARG HUGO_VERSION=0.145.0
-RUN apk add --no-cache git gcc g++ musl-dev && \
-    CGO_ENABLED=1 go install -tags extended github.com/gohugoio/hugo@v${HUGO_VERSION}
+# The version the workflows build with (HUGO_VERSION in .github/workflows/)
+FROM ghcr.io/gohugoio/hugo:v0.171.0 AS hugo
 
 FROM alpine:3.21 AS d2-source
 WORKDIR /tmp
@@ -22,6 +20,7 @@ RUN apk add --no-cache \
     curl \
     git \
     libwebp-tools \
+    libstdc++ \
     bash
 
 # Install Bun
@@ -32,7 +31,7 @@ ENV PATH="/root/.bun/bin:$PATH"
 RUN ln -s /root/.bun/bin/bun /root/.bun/bin/npm
 
 # Install Hugo
-COPY --from=hugo-build /go/bin/hugo /usr/local/bin/hugo
+COPY --from=hugo /usr/bin/hugo /usr/local/bin/hugo
 
 # Install d2
 COPY --from=d2-source /usr/local/bin/d2 /usr/local/bin/d2
