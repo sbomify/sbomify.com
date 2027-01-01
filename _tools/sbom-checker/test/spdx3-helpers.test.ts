@@ -555,6 +555,13 @@ describe("TestCompoundShapes", () => {
     expect(lookups).toBe(11);
   });
 
+  test("a set of thousands of different licences resolves", () => {
+    const own = Array.from({ length: 5000 }, (_, i) => ({ type: "expandedlicensing_CustomLicense", spdxId: `urn:acme:own${i}`, name: `LicenseRef-${String(i).padStart(19, "0")}` }));
+    const conj = { type: "expandedlicensing_ConjunctiveLicenseSet", spdxId: "urn:acme:conj", expandedlicensing_member: own.map((l) => l.spdxId) };
+    const licenses = extractSpdx3Licenses(graph(conj, ...own));
+    expect(resolveSpdx3LicenseExpression("urn:acme:conj", licenses)).toBe(own.map((l) => l.name).join(" AND "));
+  });
+
   test("a licence too long to compose resolves to nothing", () => {
     const licenses = extractSpdx3Licenses(doubling(40));
     expect(resolveSpdx3LicenseExpression("urn:acme:set0", licenses)).toBeNull();

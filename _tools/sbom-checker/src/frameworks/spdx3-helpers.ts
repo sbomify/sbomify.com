@@ -442,8 +442,12 @@ export function expandedLicensingField(element: unknown, name: string): unknown 
   return pyGet(element, "expandedlicensing_" + name, pyGet(element, "expandedLicensing_" + name));
 }
 
-/** Most text one licence set may be composed from. Sets that share members double it on every level. */
-const MAX_COMPOSED_LENGTH = 64 * 1024;
+/**
+ * Most text one licence set may be composed from. Sets that share members
+ * double it on every level, and the time to parse it grows with its square.
+ * This leaves room for some 7,000 different licences in one set.
+ */
+const MAX_COMPOSED_LENGTH = 256 * 1024;
 
 /** What each licence id resolved to, per document, so that sets sharing members are resolved once. */
 const resolvedLicenses = new WeakMap<ReadonlyMap<string, JsonObject>, Map<string, string | null>>();
