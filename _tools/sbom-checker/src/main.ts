@@ -10,7 +10,7 @@
 import type { Analysis } from "./analyse";
 import { refsProps, resultProps, setTool, sizeBucket, track } from "./analytics";
 import { fixSummary, linksFor } from "./links";
-import { checkRefs, type ExternalRef, type RefCheck } from "./refs";
+import { checkRefs, readCapped, type ExternalRef, type RefCheck } from "./refs";
 import type { BomKind, Finding, FrameworkResult } from "./types";
 import { MAX_ISSUES, type SchemaResult } from "./validate";
 
@@ -59,7 +59,15 @@ function pill(status: Finding["status"] | "info", label?: string): HTMLElement {
 
 let worker: Worker | null = null;
 let nextId = 1;
-const pending = new Map<number, (a: Analysis) => void>();
+const pending = new Map<number, (a: Analysis | null) => void>();
+
+/** End the worker, whatever it is doing. Its open checks settle with `outcome`; the next check starts a new worker. */
+export function stopWorker(outcome: Analysis | null = null): void {
+  worker?.terminate();
+  worker = null;
+  for (const resolve of pending.values()) resolve(outcome);
+  pending.clear();
+}
 
 function getWorker(url: string): Worker {
   if (worker) return worker;
@@ -68,19 +76,25 @@ function getWorker(url: string): Worker {
     pending.get(e.data.id)?.(e.data.result);
     pending.delete(e.data.id);
   };
-  worker.onerror = () => {
-    for (const [id, resolve] of pending) resolve({ ok: false, name: "", error: "The checker failed to start in this browser.", errorKind: "worker_failed" }), pending.delete(id);
-    worker = null;
-  };
+  worker.onerror = () => stopWorker({ ok: false, name: "", error: "The checker failed to start in this browser.", errorKind: "worker_failed" });
   return worker;
 }
 
-function analyseInWorker(workerUrl: string, text: string, name: string): Promise<Analysis> {
+/** The analysis, or null when the check was stopped. */
+export function analyseInWorker(workerUrl: string, text: string, name: string): Promise<Analysis | null> {
   return new Promise((resolve) => {
     const id = nextId++;
     pending.set(id, resolve);
     getWorker(workerUrl).postMessage({ id, text, name, kind });
   });
+}
+
+/** The text of a chosen file, or null when it is too large once unpacked. */
+export async function readText(file: Blob, gzipped: boolean, max = MAX_FILE_BYTES): Promise<string | null> {
+  if (!gzipped || !("DecompressionStream" in globalThis)) return file.text();
+  const unpacked = new Response(file.stream().pipeThrough(new DecompressionStream("gzip")));
+  const bytes = await readCapped(unpacked, max, new AbortController().signal);
+  return bytes && new TextDecoder().decode(bytes);
 }
 
 // ---------------------------------------------------------------- page
@@ -101,12 +115,22 @@ export function init(root: HTMLElement): void {
   const status = root.querySelector<HTMLElement>("[data-checker-status]")!;
   root.classList.add("is-ready");
 
-  let running = false;
   let runs = 0;
+  let choice = 0;
+  /** End the running check for a new choice, whose number it returns. An older choice that is still loading then drops out. */
+  const stop = () => {
+    if (pending.size) stopWorker();
+    root.classList.remove("is-busy");
+    return ++choice;
+  };
+  root.querySelector("[data-checker-cancel]")?.addEventListener("click", () => {
+    stop();
+    status.textContent = "Check cancelled.";
+    input.focus();
+  });
   type Source = { source: "file" | "drop" | "paste" | "example"; example?: string; bytes: number; gzipped?: boolean };
   const run = async (text: string, name: string, src: Source) => {
-    if (running) return;
-    running = true;
+    stop(); // a new document takes the place of the one being checked
     runs += 1;
     const base = { source: src.source, example: src.example, run_index: runs };
     track("input", { ...base, size_bucket: sizeBucket(src.bytes), gzipped: src.gzipped ?? false });
@@ -115,7 +139,7 @@ export function init(root: HTMLElement): void {
     out.replaceChildren();
     const started = performance.now();
     const analysis = await analyseInWorker(workerUrl, text, name);
-    running = false;
+    if (!analysis) return;
     root.classList.remove("is-busy");
     status.textContent = analysis.ok ? `Checked ${name}.` : `Could not check ${name}.`;
     const view = renderAnalysis(analysis, { workerUrl, depth: 0, budget: { nested: 0 } });
@@ -126,22 +150,32 @@ export function init(root: HTMLElement): void {
     track("result", { ...base, depth: 0, ...resultProps(analysis, Math.round(performance.now() - started)) });
   };
 
+  const showError = (name: string, error: string, hint?: string) => {
+    stop();
+    status.textContent = `Could not check ${name}.`;
+    out.replaceChildren(errorCard(name, error, hint));
+    out.hidden = false;
+  };
+
   const readFile = async (file: File, source: "file" | "drop") => {
+    const mine = stop();
     const gzipped = /\.gz$/i.test(file.name);
-    if (file.size > MAX_FILE_BYTES) {
+    const reject = (kind: string, error: string, hint?: string) => {
       track("input", { source, size_bucket: sizeBucket(file.size), gzipped });
-      track("result", { source, depth: 0, ok: false, error_kind: "too_large" });
-      status.textContent = "";
-      out.replaceChildren(errorCard(file.name, `The file is ${(file.size / 1024 / 1024).toFixed(1)} MB. The checker accepts files up to ${MAX_FILE_BYTES / 1024 / 1024} MB.`, `sbomify handles large ${noun()}s server-side; upload it there instead.`));
-      out.hidden = false;
-      return;
+      track("result", { source, depth: 0, ok: false, error_kind: kind });
+      showError(file.name, error, hint);
+    };
+    const tooLarge = (size: string) => reject("too_large", `The file is ${size}. The checker accepts files up to ${MAX_FILE_BYTES / 1024 / 1024} MB.`, `sbomify handles large ${noun()}s server-side; upload it there instead.`);
+    if (file.size > MAX_FILE_BYTES) return tooLarge(`${(file.size / 1024 / 1024).toFixed(1)} MB`);
+    let text: string | null;
+    try {
+      text = await readText(file, gzipped);
+    } catch {
+      if (mine !== choice) return;
+      return reject("unreadable", gzipped ? "The file ends in .gz, but it could not be unpacked as gzip." : "The browser could not read the file.");
     }
-    let text: string;
-    if (gzipped && "DecompressionStream" in window) {
-      text = await new Response(file.stream().pipeThrough(new DecompressionStream("gzip"))).text();
-    } else {
-      text = await file.text();
-    }
+    if (mine !== choice) return;
+    if (text === null) return tooLarge("too large once unpacked");
     await run(text, file.name.replace(/\.gz$/i, ""), { source, bytes: file.size, gzipped });
   };
 
@@ -170,11 +204,21 @@ export function init(root: HTMLElement): void {
   exampleBtns.forEach((btn) =>
     btn.addEventListener("click", async () => {
       const url = btn.dataset.checkerExample!;
+      const name = btn.dataset.checkerExampleName ?? url.split("/").pop()!;
+      const mine = stop();
       status.textContent = "Loading the example…";
-      const res = await fetch(url);
-      const text = await res.text();
+      let text: string;
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        text = await res.text();
+      } catch {
+        if (mine !== choice) return;
+        return showError(name, "The example could not be loaded. Check your connection and try again.");
+      }
+      if (mine !== choice) return;
       const example = /spdx/i.test(url) ? "spdx" : kind === "sbom" ? "cyclonedx" : kind;
-      await run(text, btn.dataset.checkerExampleName ?? url.split("/").pop()!, { source: "example", example, bytes: text.length });
+      await run(text, name, { source: "example", example, bytes: text.length });
     }),
   );
 
@@ -503,6 +547,7 @@ async function renderNested(c: RefCheck, ctx: RenderCtx): Promise<Node> {
   const name = c.ref.url.split("/").filter(Boolean).pop() ?? c.ref.url;
   const started = performance.now();
   const analysis = await analyseInWorker(ctx.workerUrl, c.body, name);
+  if (!analysis) return document.createTextNode("");
   track("result", { source: "reference", depth: ctx.depth + 1, ...resultProps(analysis, Math.round(performance.now() - started)) });
   const details = h("details", { class: "checker-nested", "data-expand": "nested" }, h("summary", {}, analysis.ok ? `Checked the referenced SBOM (${analysis.formatLabel})` : "The referenced document is not a readable SBOM"));
   details.append(renderAnalysis(analysis, { ...ctx, depth: ctx.depth + 1 }));
@@ -526,10 +571,8 @@ function downloadButton(a: Extract<Analysis, { ok: true }>): HTMLElement {
     };
     const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
-    const link = h("a", { href: url, download: `${a.name.replace(/\.json$/i, "")}.${kind}-check.json` });
-    document.body.append(link);
-    link.click();
-    link.remove();
+    // Not added to the page: site-wide click tracking would see the file name.
+    h("a", { href: url, download: `${a.name.replace(/\.json$/i, "")}.${kind}-check.json` }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   return btn;

@@ -82,20 +82,24 @@ function hashMap(list: Json | undefined, algKey: string, valueKey: string): Reco
 
 /** Collect every external reference in the document, deduplicated by URL. */
 export function extractRefs(sbom: DetectedSbom): ExternalRef[] {
-  const refs: ExternalRef[] = [];
+  const refs = new Map<string, ExternalRef>();
+  const seenHashes = new Set<string>();
   const add = (r: ExternalRef) => {
     if (!r.url) return;
-    const existing = refs.find((x) => x.url === r.url && x.identifierOnly === r.identifierOnly);
-    if (existing) {
-      if (r.kind === "bom") existing.kind = "bom";
-      for (const [alg, value] of Object.entries(r.hashes)) {
-        const prior = existing.hashes[alg];
-        if (prior === undefined) existing.hashes[alg] = value;
-        else existing.hashes[alg] = [...new Set([...(Array.isArray(prior) ? prior : [prior]), ...(Array.isArray(value) ? value : [value])])];
+    const key = `${r.identifierOnly ?? false} ${r.url}`;
+    const ref = refs.get(key) ?? { ...r, hashes: Object.create(null) as ExternalRef["hashes"] };
+    refs.set(key, ref);
+    if (r.kind === "bom") ref.kind = "bom";
+    for (const [alg, values] of Object.entries(r.hashes)) {
+      for (const value of [values].flat()) {
+        const id = JSON.stringify([key, alg, value]);
+        if (seenHashes.has(id)) continue;
+        seenHashes.add(id);
+        const prior = ref.hashes[alg];
+        if (Array.isArray(prior)) prior.push(value);
+        else ref.hashes[alg] = prior === undefined ? value : [prior, value];
       }
-      return;
     }
-    refs.push(r);
   };
   const d = sbom.data;
 
@@ -169,7 +173,7 @@ export function extractRefs(sbom: DetectedSbom): ExternalRef[] {
       }
     }
   }
-  return refs;
+  return [...refs.values()];
 }
 
 function componentLabel(c: JsonObject, fallback: string): string {
@@ -284,7 +288,7 @@ function withHashNote(c: RefCheck): RefCheck {
   return c;
 }
 
-async function readCapped(res: Response, max: number, signal: AbortSignal): Promise<ArrayBuffer | null> {
+export async function readCapped(res: Response, max: number, signal: AbortSignal): Promise<ArrayBuffer | null> {
   const len = Number(res.headers.get("content-length") ?? "0");
   if (len > max) { void res.body?.cancel(); return null; }
   if (!res.body) return new ArrayBuffer(0);

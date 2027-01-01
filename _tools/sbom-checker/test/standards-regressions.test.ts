@@ -135,6 +135,50 @@ describe('schema-valid standards regressions', () => {
       for (const id of deps.slice(0, 3)) expect(check(s, id).status).toBe('fail');
     }
   });
+  test('F07 an entry with only its ref declares a component without dependencies', async () => {
+    const d = cdx();
+    for (const n of d.dependencies) if (!n.dependsOn.length) delete n.dependsOn;
+    expect(d.dependencies.some((n: Doc) => !('dependsOn' in n))).toBe(true);
+    await valid(d);
+    for (const id of deps) expect(check(d, id).status).toBe(check(cdx(), id).status);
+    expect(deps.slice(0, 3).map(id => check(d, id).status)).toEqual(['pass', 'pass', 'pass']);
+    // It adds nothing to an entry that names dependencies, and takes nothing from it.
+    d.dependencies.push({ ref: d.metadata.component['bom-ref'] });
+    for (const id of deps.slice(0, 3)) expect(check(d, id).status).toBe('pass');
+    // A component that no other depends on is still an orphan.
+    d.components.push({ type: 'library', name: 'orphan', version: '1', 'bom-ref': 'orphan' });
+    d.dependencies.push({ ref: 'orphan' });
+    await valid(d);
+    for (const id of deps) expect(check(d, id).status).toBe('fail');
+    expect(check(d, 'ntia-2021:dependency-relationship').affected).toEqual(['orphan']);
+  });
+  test('F07 NTIA says what the dependencies section lacks, and for which components', () => {
+    const named = (ref: string | null, name = ref): Doc => ({ type: 'library', name, version: '1', ...(ref && { 'bom-ref': ref }) });
+    const cases: [Doc[], unknown, string, string[] | undefined][] = [
+      [[named('a')], undefined, 'No dependencies section found', undefined],
+      [[named('a'), named('b')], [{ ref: 'app', dependsOn: ['a', 'b'] }, { ref: 'a' }], 'has its own entry', ['b']],
+      [[named('a'), named('b')], [{ ref: 'app', dependsOn: ['a'] }, { ref: 'a' }, { ref: 'b' }], 'is connected to the primary', ['b']],
+      [[named('a'), named('b')], [{ ref: 'app' }, { ref: 'a' }, { ref: 'b' }], 'is connected to the primary', ['a', 'b']],
+      [[named('a'), named(null, 'bare')], [{ ref: 'app', dependsOn: ['a'] }, { ref: 'a' }], 'without a bom-ref', ['bare']],
+      [[named('a'), named('a', 'again')], [{ ref: 'app', dependsOn: ['a'] }, { ref: 'a' }], 'more than one component', ['again']],
+    ];
+    for (const [components, dependencies, reason, affected] of cases) {
+      const d = { bomFormat: 'CycloneDX', specVersion: '1.6', metadata: { component: named('app') }, components, dependencies };
+      const f = check(d, 'ntia-2021:dependency-relationship');
+      expect(f.status).toBe('fail');
+      expect(f.description).toContain(reason);
+      expect(f.affected, reason).toEqual(affected);
+    }
+    const flat = { bomFormat: 'CycloneDX', specVersion: '1.6', components: [named('a'), named('b')], dependencies: [{ ref: 'a' }, { ref: 'b' }] };
+    expect(check(flat, 'ntia-2021:dependency-relationship').description).toContain('names no dependency');
+  });
+  test('F07 a dependency list of the wrong type is not an empty one', () => {
+    for (const dependsOn of [null, 'lib', {}, 0]) {
+      const d = cdx();
+      for (const n of d.dependencies) if (!n.dependsOn.length) n.dependsOn = dependsOn;
+      for (const id of deps) expect(check(d, id).status).toBe('fail');
+    }
+  });
   test('F09 BSI purpose absence with interpretation comment encodes negative flags', async () => {
     const d = graph(),
       ci = d['@graph'].find((n: Doc) => n.type === 'CreationInfo'),
@@ -172,6 +216,82 @@ describe('schema-valid standards regressions', () => {
     d.components[0].externalReferences = [];
     await valid(d);
     expect(check(d, 'bsi-tr03183:filename').status).toBe('warning');
+  });
+  // Components beside the primary one. Without a hash or a BSI property, the scope of one is unknown.
+  const library = (name: string, extra: Doc = {}): Doc => ({ type: 'library', name, version: '1', 'bom-ref': `${name}-${JSON.stringify(extra).length}`, ...extra });
+  const hashes = (alg: string) => [{ alg, content: 'a'.repeat(alg === 'SHA-512' ? 128 : 64) }];
+  const libraries = (count: number, extra: Doc = {}) => Array.from({ length: count }, (_, i) => library(`lib-${i}`, extra));
+  const withComponents = async (components: Doc[]) => {
+    const d = cdx();
+    for (const key of ['hashes', 'properties', 'externalReferences']) delete d.metadata.component[key];
+    Object.assign(d, { components, dependencies: [], compositions: [] });
+    await valid(d);
+    return d;
+  };
+  test('F10 a component of unknown scope does not soften the failure of the others', async () => {
+    const f = check(await withComponents(libraries(100, { hashes: hashes('SHA-256') })), 'bsi-tr03183:hash-value');
+    expect(f).toMatchObject({ status: 'fail', affectedCount: 101 });
+    expect(f.affected![0]).toBe('lib-0');
+    expect(f.description).toContain('No hash found for 1 component. Required SHA-512 hash missing for 100 components.');
+    expect(f.description).not.toContain('Reduced description scope');
+  });
+  test('F10 the failing components are listed before those of unknown scope, wherever they are', async () => {
+    const f = check(await withComponents([...libraries(30), library('described', { hashes: hashes('SHA-512') })]), 'bsi-tr03183:filename');
+    expect(f).toMatchObject({ status: 'fail', affectedCount: 32 });
+    expect(f.affected![0]).toBe('described');
+  });
+  test('F10 scope belongs to a component, not to its name', async () => {
+    const d = await withComponents([library('twice'), library('twice', { hashes: hashes('SHA-512') })]);
+    expect(check(d, 'bsi-tr03183:filename').status).toBe('fail');
+  });
+  test('F10 only components of unknown scope still warn', async () => {
+    const d = await withComponents(libraries(3));
+    for (const field of ['filename', 'hash-value', 'executable-property', 'archive-property', 'structured-property', 'distribution-licences'])
+      expect(check(d, `bsi-tr03183:${field}`).status).toBe('warning');
+  });
+  const hosts = library('/etc/hosts', { type: 'file', hashes: hashes('SHA-256') });
+  test('F10 a file beside the components does not decide for them, and is listed after them', async () => {
+    const d = await withComponents([hosts, ...libraries(3)]);
+    for (const field of ['filename', 'hash-value', 'executable-property', 'archive-property', 'structured-property', 'distribution-licences']) {
+      const f = check(d, `bsi-tr03183:${field}`);
+      expect(f, field).toMatchObject({ status: 'warning' });
+      expect(f.affected!.slice(-4)).toEqual(['lib-0', 'lib-1', 'lib-2', '/etc/hosts']);
+    }
+    const hash = check(d, 'bsi-tr03183:hash-value').description;
+    expect(hash).toContain('No hash found for 4 components. Required SHA-512 hash missing for 1 component.');
+    // It still needs the core data.
+    expect(check(d, 'bsi-tr03183:component-creator').affected).toContain('/etc/hosts');
+  });
+  test('F10 a file that has to be described still fails', async () => {
+    const described = { ...hosts, properties: [{ name: 'bsi:component:executable', value: 'executable' }] };
+    const primary = await withComponents(libraries(1));
+    Object.assign(primary.metadata.component, { type: 'file', hashes: hashes('SHA-256') });
+    const onlyFiles = await withComponents([hosts]);
+    delete onlyFiles.metadata.component;
+    const besideFull = [hosts, library('lib', { hashes: hashes('SHA-256') })];
+    for (const d of [await withComponents([described, ...libraries(1)]), primary, onlyFiles, await withComponents(besideFull)]) {
+      await valid(d);
+      for (const field of ['filename', 'hash-value']) expect(check(d, `bsi-tr03183:${field}`).status).toBe('fail');
+    }
+  });
+  test('F10 a hash on the distribution reference describes the component', async () => {
+    const on = (alg: string) => ({ externalReferences: [{ type: 'distribution', url: 'https://example.test/lib.tar', hashes: hashes(alg) }] });
+    const d = await withComponents(libraries(2, on('SHA-512')));
+    d.metadata.component.externalReferences = on('SHA-512').externalReferences;
+    await valid(d);
+    expect(check(d, 'bsi-tr03183:hash-value').status).toBe('pass');
+    expect(check(await withComponents(libraries(2, on('SHA-256'))), 'bsi-tr03183:hash-value').status).toBe('fail');
+  });
+  test('F10 a wrong SPDX 3 licence fails after many packages that state none', async () => {
+    const d = graph();
+    const nodes: Doc[] = d['@graph'];
+    nodes.find(n => n.type === 'simplelicensing_LicenseExpression')!.simplelicensing_licenseExpression = 'not a licence';
+    const pkg = nodes.find(n => n.type === 'software_Package')!;
+    nodes.unshift(...Array.from({ length: 30 }, (_, i) => ({ ...pkg, spdxId: `urn:acme:other${i}`, name: `other-${i}` })));
+    await valid(d);
+    const f = check(d, 'bsi-tr03183:distribution-licences');
+    expect(f).toMatchObject({ status: 'fail', affectedCount: 31 });
+    expect(f.affected![0]).toBe('my-app');
   });
   test('F11 signing is a BSI recommendation, not a mandatory conformance field', () => {
     const f = check(cdx(), 'bsi-tr03183:attestation-check');

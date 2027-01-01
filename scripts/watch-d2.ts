@@ -57,9 +57,11 @@ const compile = (filename: string) => {
         console.log(`Copied to ${includePath}`);
       } catch (err) {
         console.error(`Failed to copy to includes: ${err}`);
+        process.exitCode = 1;
       }
     } else {
       console.error(`Failed to compile ${filename}`);
+      process.exitCode = 1;
     }
   });
 };

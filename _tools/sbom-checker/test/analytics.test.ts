@@ -60,6 +60,12 @@ describe("analytics payloads", () => {
   });
 });
 
+test("the page keeps what it shows out of autocapture and recordings", async () => {
+  const layout = (path: string) => Bun.file(new URL(`../../../layouts/${path}`, import.meta.url)).text();
+  expect(await layout("tools/sbom-checker.html")).toMatch(/<div id="sbom-checker" class="[^"]*\bph-no-capture\b/);
+  expect(await layout("partials/posthog.html")).toMatch(/if eq \$\.Section "tools" }}\s*disable_session_recording: true/);
+});
+
 describe("track", () => {
   const g = globalThis as { posthog?: unknown };
   afterEach(() => delete g.posthog);

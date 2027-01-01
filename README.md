@@ -2,26 +2,15 @@
 
 sbomify.com marketing site
 
-## Webp Converter
+## Images
 
-All `.jpg`, `.jpeg` and `.png` files are converted to `.webp` and saved under `_site/img` during the build. Original files are preserved.
-
-_To use the `.webp` versions, use the below tag when using markdown:_
+Put originals in `assets/images/` and write a plain Markdown image:
 
 ```md
-{% picture /assets/images/blog/sample.jpg alt="alt text" class="image-class" %}
+![alt text](/assets/images/blog/sample.jpg)
 ```
 
-_To use `.webp` in plain html, use the below markup:_
-
-```html
-<picture>
-  <source srcset="/img/sample.webp" type="image/webp">
-  <img src="/assets/images/blog/sample.jpg" alt="alt text">
-</picture>
-```
-
-**Note**: The `.webp` path points to `/img/image-name.webp`
+The build serves a PNG or JPEG as WebP and adds its width and height (`layouts/_markup/render-image.html`).
 
 ## D2 Diagrams
 

@@ -4,7 +4,7 @@
  * File-only checks do not prove artifact completeness or signature authenticity.
  */
 
-import { minimumElementsTimestamp, cdxComponents, dependencyCoverage } from "./standards";
+import { minimumElementsTimestamp, cdxComponents, cyclonedxDependencyGap, dependencyCoverage } from "./standards";
 import type { DetectedSbom, Finding, Framework, JsonObject } from "../types";
 import { SPDX2_IDENTIFIER_TYPES, spdx2ReferenceType, spdx2YoctoSourceDownloads } from "./spdx-shared";
 import {
@@ -202,9 +202,10 @@ function validateCycloneDx(data: JsonObject): Finding[] {
   const nameFailures: string[] = [];
   const versionFailures: string[] = [];
   const uniqueIdFailures: string[] = [];
+  const names = components.map((component, i) => displayName(pyGet(component, "name", `Component ${i + 1}`), `Component ${i + 1}`));
 
   components.forEach((component, i) => {
-    const componentName = displayName(pyGet(component, "name", `Component ${i + 1}`), `Component ${i + 1}`);
+    const componentName = names[i]!;
 
     {
       const supplierField = pyGet(component, "supplier");
@@ -221,7 +222,8 @@ function validateCycloneDx(data: JsonObject): Finding[] {
     }
   });
 
-  const hasDependencies = dependencyCoverage(data, "cyclonedx");
+  const gap = cyclonedxDependencyGap(data);
+  const hasSection = asList(data.dependencies).length > 0;
   // NTIA explicitly permits analysis tools as the metadata source.
   const tools = pyGet(metadata, "tools");
   const hasAuthor = asList(pyGet(metadata, "authors")).some(a => truthy(pyGet(a, "name"))) ||
@@ -235,9 +237,12 @@ function validateCycloneDx(data: JsonObject): Finding[] {
     perComponent("unique_identifiers", uniqueIdFailures, "Add purl, cpe, or swid to components."),
     finding(
       "dependency_relationship",
-      hasDependencies ? "pass" : "fail",
-      hasDependencies ? null : "No dependencies section found",
-      "Add dependencies section with dependency relationships.",
+      gap ? "fail" : "pass",
+      gap && (hasSection ? gap.reason : "No dependencies section found"),
+      hasSection
+        ? "Give every component a unique bom-ref and its own entry in dependencies, and connect each to the primary component through dependsOn."
+        : "Add dependencies section with dependency relationships.",
+      hasSection && gap ? gap.components.map((i) => names[i]!) : [],
     ),
     finding(
       "sbom_author",

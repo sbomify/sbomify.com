@@ -26,6 +26,9 @@
           ui_host: 'https://us.posthog.com',
           defaults: '2025-11-30',
           person_profiles: 'identified_only',
+          {{- if eq $.Section "tools" }}
+          disable_session_recording: true, /* the checkers show the visitor's own document */
+          {{- end }}
       });
     }
 
@@ -86,6 +89,8 @@
     var section = '{{ with $.Section }}{{ . }}{{ else }}{{ if $.IsHome }}home{{ else }}page{{ end }}{{ end }}';
 
     function intentFor(a) {
+      /* In the checkers only our own links count; the others come from the visitor's document. */
+      if (a.closest('.ph-no-capture') && !a.dataset.ctaLocation) { return null; }
       if (a.dataset.ctaIntent) { return a.dataset.ctaIntent; }
       if (a.hostname !== 'app.sbomify.com') { return a.dataset.ctaLocation ? 'other' : null; }
       if (a.pathname.indexOf('/enterprise-contact') === 0) { return 'demo'; }

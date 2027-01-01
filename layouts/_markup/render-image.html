@@ -1,0 +1,15 @@
+{{- /*
+  Markdown image render hook. A PNG or JPEG under assets/images/ is served as
+  WebP, and every raster image gets its width and height, so the page does not
+  shift when it loads. The first image of a page is usually its largest element
+  and loads at once; later ones are lazy. Other images are written as they are.
+*/ -}}
+{{- $src := .Destination -}}
+{{- $size := "" -}}
+{{- with resources.Get (strings.TrimPrefix "/assets/" $src) -}}
+  {{- if in (slice "png" "jpeg" "webp") .MediaType.SubType -}}
+    {{- $size = printf ` width="%d" height="%d"` .Width .Height -}}
+    {{- if ne .MediaType.SubType "webp" -}}{{- $src = (.Process "webp q80").RelPermalink -}}{{- end -}}
+  {{- end -}}
+{{- end -}}
+<img src="{{ $src }}" alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }}{{ $size | safeHTMLAttr }}{{ if .Ordinal }} loading="lazy"{{ end }}>

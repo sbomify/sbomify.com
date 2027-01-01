@@ -43,6 +43,16 @@ describe("extractRefs", () => {
     const refs = extractRefs(detect({ bomFormat: "CycloneDX", specVersion: "1.6", components: [1, 2].map((n) => ({ name: `c${n}`, externalReferences: [{ type: "website", url: "https://example.com/" }] })) }));
     expect(refs).toHaveLength(1);
   });
+
+  test("one URL with thousands of hashes keeps each once, in document order", () => {
+    const hash = (n: number) => n.toString(16).padStart(64, "0");
+    const component = (n: number) => ({ name: `c${n}`, externalReferences: [{ type: n ? "distribution" : "bom", url: "https://example.com/", hashes: [{ alg: "SHA-256", content: hash(n) }] }] });
+    const numbers = Array.from({ length: 20_000 }, (_, n) => n);
+    const refs = extractRefs(detect({ bomFormat: "CycloneDX", specVersion: "1.6", components: [...numbers, ...numbers].map(component) }));
+    expect(refs).toHaveLength(1);
+    expect(refs[0]!.kind).toBe("bom");
+    expect(refs[0]!.hashes["sha-256"]).toEqual(numbers.map(hash));
+  });
 });
 
 describe("toFetchable", () => {
