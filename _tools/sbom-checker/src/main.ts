@@ -116,9 +116,12 @@ export function init(root: HTMLElement): void {
   root.classList.add("is-ready");
 
   let runs = 0;
+  let choice = 0;
+  /** End the running check for a new choice, whose number it returns. An older choice that is still loading then drops out. */
   const stop = () => {
     if (pending.size) stopWorker();
     root.classList.remove("is-busy");
+    return ++choice;
   };
   root.querySelector("[data-checker-cancel]")?.addEventListener("click", () => {
     stop();
@@ -155,6 +158,7 @@ export function init(root: HTMLElement): void {
   };
 
   const readFile = async (file: File, source: "file" | "drop") => {
+    const mine = stop();
     const gzipped = /\.gz$/i.test(file.name);
     const reject = (kind: string, error: string, hint?: string) => {
       track("input", { source, size_bucket: sizeBucket(file.size), gzipped });
@@ -167,8 +171,10 @@ export function init(root: HTMLElement): void {
     try {
       text = await readText(file, gzipped);
     } catch {
+      if (mine !== choice) return;
       return reject("unreadable", gzipped ? "The file ends in .gz, but it could not be unpacked as gzip." : "The browser could not read the file.");
     }
+    if (mine !== choice) return;
     if (text === null) return tooLarge("too large once unpacked");
     await run(text, file.name.replace(/\.gz$/i, ""), { source, bytes: file.size, gzipped });
   };
@@ -199,6 +205,7 @@ export function init(root: HTMLElement): void {
     btn.addEventListener("click", async () => {
       const url = btn.dataset.checkerExample!;
       const name = btn.dataset.checkerExampleName ?? url.split("/").pop()!;
+      const mine = stop();
       status.textContent = "Loading the example…";
       let text: string;
       try {
@@ -206,8 +213,10 @@ export function init(root: HTMLElement): void {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         text = await res.text();
       } catch {
+        if (mine !== choice) return;
         return showError(name, "The example could not be loaded. Check your connection and try again.");
       }
+      if (mine !== choice) return;
       const example = /spdx/i.test(url) ? "spdx" : kind === "sbom" ? "cyclonedx" : kind;
       await run(text, name, { source: "example", example, bytes: text.length });
     }),

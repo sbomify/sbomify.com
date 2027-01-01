@@ -3,7 +3,7 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 // main.ts looks for the checker's root element when it loads; there is no page here.
 const g = globalThis as { document?: unknown; Worker?: unknown };
 g.document ??= { getElementById: () => null };
-const { analyseInWorker, readText, stopWorker } = await import("../src/main");
+const { analyseInWorker, init, readText, stopWorker } = await import("../src/main");
 
 const RealWorker = g.Worker;
 let workers: FakeWorker[] = [];
@@ -56,3 +56,49 @@ test("the size limit holds for what a gzip file unpacks to", async () => {
   expect(await readText(gz(" ".repeat(100_000)), true, 1000)).toBeNull();
   await expect(readText(new Blob(["{}"]), true)).rejects.toThrow();
 });
+
+/** The checker page, reduced to what choosing a document needs. */
+function page() {
+  const el = (extra = {}) =>
+    Object.assign(new EventTarget(), { dataset: {}, classList: { add() {}, remove() {} }, textContent: "", focus() {}, replaceChildren() {} }, extra);
+  const parts: Record<string, ReturnType<typeof el>> = {};
+  const part = (selector: string) => (parts[selector] ??= el());
+  const example = el({ dataset: { checkerExample: "/example.cdx.json" } });
+  init(el({ dataset: { worker: "w.js" }, querySelector: part, querySelectorAll: () => [example] }) as never);
+  return {
+    status: () => part("[data-checker-status]").textContent,
+    example: () => example.dispatchEvent(new Event("click")),
+    cancel: () => part("[data-checker-cancel]").dispatchEvent(new Event("click")),
+    file: (name: string, text: () => Promise<string>) =>
+      Object.assign(part("[data-checker-file]"), { files: [{ name, size: 2, text }] }).dispatchEvent(new Event("change")),
+  };
+}
+
+for (const older of ["example", "file"]) {
+  for (const outcome of ["loads", "fails"]) {
+    test(`an older ${older} that ${outcome} late is dropped after a newer choice or a cancel`, async () => {
+      const realFetch = globalThis.fetch;
+      try {
+        for (const newer of ["file", "cancel"]) {
+          let settle!: () => void;
+          const late = new Promise<string>((resolve, reject) => (settle = () => (outcome === "loads" ? resolve("{}") : reject(new Error("gone")))));
+          globalThis.fetch = (() => late.then((text) => new Response(text))) as never;
+          workers = [];
+          const p = page();
+          if (older === "example") p.example();
+          else p.file("late.json", () => late);
+          if (newer === "file") p.file("own.json", async () => "{}");
+          else p.cancel();
+          await Bun.sleep(1);
+          settle();
+          await Bun.sleep(1);
+          expect(p.status()).toBe(newer === "file" ? "Checking own.json…" : "Check cancelled.");
+          expect(workers.map((w) => w.terminated)).toEqual(newer === "file" ? [false] : []);
+          stopWorker();
+        }
+      } finally {
+        globalThis.fetch = realFetch;
+      }
+    });
+  }
+}
